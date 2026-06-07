@@ -4,13 +4,15 @@ import {
   GetEventsResponse,
   SimulateBody,
   SimulateResponse,
+  SetConditionsBody,
+  SetConditionsResponse,
   AcknowledgeAlertBody,
   AcknowledgeAlertResponse,
   ResetSessionResponse,
   ClearLogResponse,
 } from "@workspace/api-zod";
 import { controller } from "../drive-aware/controller";
-import type { ScenarioName } from "../drive-aware/types";
+import type { ScenarioName, SimConditions } from "../drive-aware/types";
 
 const router: IRouter = Router();
 
@@ -31,6 +33,17 @@ router.post("/simulate", (req, res): void => {
   }
   const status = controller.setScenario(parsed.data.scenario as ScenarioName);
   res.json(SimulateResponse.parse(status));
+});
+
+router.post("/set-conditions", (req, res): void => {
+  const parsed = SetConditionsBody.safeParse(req.body);
+  if (!parsed.success) {
+    req.log.warn({ errors: parsed.error.message }, "Invalid conditions body");
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const status = controller.setConditions(parsed.data as SimConditions);
+  res.json(SetConditionsResponse.parse(status));
 });
 
 router.post("/acknowledge-alert", (req, res): void => {

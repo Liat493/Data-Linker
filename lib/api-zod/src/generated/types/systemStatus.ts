@@ -11,6 +11,7 @@ import type { DriverState } from './driverState';
 import type { FatigueAnalysis } from './fatigueAnalysis';
 import type { SensorReading } from './sensorReading';
 import type { SensorStatus } from './sensorStatus';
+import type { SimConditions } from './simConditions';
 import type { ValidationState } from './validationState';
 
 export interface SystemStatus {
@@ -19,6 +20,7 @@ export interface SystemStatus {
   systemMode: string;
   startupTime: string;
   currentScenario: string;
+  conditions: SimConditions;
   sensorData: SensorReading;
   sensorStatuses: SensorStatus[];
   fatigue: FatigueAnalysis;

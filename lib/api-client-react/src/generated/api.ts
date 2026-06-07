@@ -25,6 +25,7 @@ import type {
   ClearLogResult,
   EventRecord,
   HealthStatus,
+  SimConditions,
   SimulationInput,
   SystemStatus
 } from './api.schemas';
@@ -345,6 +346,78 @@ export const useSimulate = <TError = ErrorType<ApiError>,
         TContext
       > => {
       return useMutation(getSimulateMutationOptions(options));
+    }
+
+export const getSetConditionsUrl = () => {
+
+
+
+
+  return `/api/set-conditions`
+}
+
+/**
+ * Updates the centralized simulation condition state (each field independent) and re-runs the analysis pipeline.
+ * @summary Set virtual sensor conditions
+ */
+export const setConditions = async (simConditions: SimConditions, options?: RequestInit): Promise<SystemStatus> => {
+
+  return customFetch<SystemStatus>(getSetConditionsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      simConditions,)
+  }
+);}
+
+
+
+
+export const getSetConditionsMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setConditions>>, TError,{data: BodyType<SimConditions>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setConditions>>, TError,{data: BodyType<SimConditions>}, TContext> => {
+
+const mutationKey = ['setConditions'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setConditions>>, {data: BodyType<SimConditions>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  setConditions(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetConditionsMutationResult = NonNullable<Awaited<ReturnType<typeof setConditions>>>
+    export type SetConditionsMutationBody = BodyType<SimConditions>
+    export type SetConditionsMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Set virtual sensor conditions
+ */
+export const useSetConditions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setConditions>>, TError,{data: BodyType<SimConditions>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setConditions>>,
+        TError,
+        {data: BodyType<SimConditions>},
+        TContext
+      > => {
+      return useMutation(getSetConditionsMutationOptions(options));
     }
 
 export const getAcknowledgeAlertUrl = () => {

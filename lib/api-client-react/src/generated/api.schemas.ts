@@ -47,6 +47,80 @@ export interface AcknowledgeInput {
 }
 
 /**
+ * Driving duration condition (low/medium/high risk)
+ */
+export type SimConditionsDrivingDuration = typeof SimConditionsDrivingDuration[keyof typeof SimConditionsDrivingDuration];
+
+
+export const SimConditionsDrivingDuration = {
+  normal: 'normal',
+  long: 'long',
+  extended: 'extended',
+} as const;
+
+/**
+ * Eye activity condition (low/medium/high risk)
+ */
+export type SimConditionsEyeActivity = typeof SimConditionsEyeActivity[keyof typeof SimConditionsEyeActivity];
+
+
+export const SimConditionsEyeActivity = {
+  normal: 'normal',
+  'abnormal-blink': 'abnormal-blink',
+  'long-closure': 'long-closure',
+} as const;
+
+/**
+ * Reaction time condition (low/medium/high risk)
+ */
+export type SimConditionsReactionTime = typeof SimConditionsReactionTime[keyof typeof SimConditionsReactionTime];
+
+
+export const SimConditionsReactionTime = {
+  normal: 'normal',
+  delayed: 'delayed',
+  'very-slow': 'very-slow',
+} as const;
+
+/**
+ * Steering grip condition (low/normal/high risk)
+ */
+export type SimConditionsSteeringGrip = typeof SimConditionsSteeringGrip[keyof typeof SimConditionsSteeringGrip];
+
+
+export const SimConditionsSteeringGrip = {
+  strong: 'strong',
+  normal: 'normal',
+  weak: 'weak',
+} as const;
+
+/**
+ * Centralized virtual-sensor condition state. Each field is adjustable independently.
+ */
+export interface SimConditions {
+  /** Driving duration condition (low/medium/high risk) */
+  drivingDuration: SimConditionsDrivingDuration;
+  /** Eye activity condition (low/medium/high risk) */
+  eyeActivity: SimConditionsEyeActivity;
+  /**
+     * Number of recent lane deviation events (0=low, 1-2=medium, 3+=high)
+     * @minimum 0
+     * @maximum 10
+     */
+  laneDeviationCount: number;
+  /** Reaction time condition (low/medium/high risk) */
+  reactionTime: SimConditionsReactionTime;
+  /** Steering grip condition (low/normal/high risk) */
+  steeringGrip: SimConditionsSteeringGrip;
+  /** When true, the eye-tracking sensor reports offline */
+  sensorFailure: boolean;
+  /** When true, corrupt out-of-range readings are injected */
+  invalidData: boolean;
+  /** When true, the communication link is held down */
+  communicationFailure: boolean;
+}
+
+/**
  * Raw sensor readings for the current tick.
  */
 export interface SensorReading {
@@ -217,6 +291,7 @@ export interface SystemStatus {
   systemMode: string;
   startupTime: string;
   currentScenario: string;
+  conditions: SimConditions;
   sensorData: SensorReading;
   sensorStatuses: SensorStatus[];
   fatigue: FatigueAnalysis;

@@ -79,6 +79,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /set-conditions:
+    post:
+      operationId: setConditions
+      tags: [driveaware]
+      summary: Set virtual sensor conditions
+      description: Updates the centralized simulation condition state (each field independent) and re-runs the analysis pipeline.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimConditions"
+      responses:
+        "200":
+          description: Updated status after applying the conditions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStatus"
+        "400":
+          description: Invalid conditions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /acknowledge-alert:
     post:
       operationId: acknowledgeAlert
@@ -182,6 +207,49 @@ components:
       properties:
         alertId:
           type: string
+    SimConditions:
+      type: object
+      description: Centralized virtual-sensor condition state. Each field is adjustable independently.
+      required:
+        - drivingDuration
+        - eyeActivity
+        - laneDeviationCount
+        - reactionTime
+        - steeringGrip
+        - sensorFailure
+        - invalidData
+        - communicationFailure
+      properties:
+        drivingDuration:
+          type: string
+          description: Driving duration condition (low/medium/high risk)
+          enum: [normal, long, extended]
+        eyeActivity:
+          type: string
+          description: Eye activity condition (low/medium/high risk)
+          enum: [normal, abnormal-blink, long-closure]
+        laneDeviationCount:
+          type: integer
+          description: Number of recent lane deviation events (0=low, 1-2=medium, 3+=high)
+          minimum: 0
+          maximum: 10
+        reactionTime:
+          type: string
+          description: Reaction time condition (low/medium/high risk)
+          enum: [normal, delayed, very-slow]
+        steeringGrip:
+          type: string
+          description: Steering grip condition (low/normal/high risk)
+          enum: [strong, normal, weak]
+        sensorFailure:
+          type: boolean
+          description: When true, the eye-tracking sensor reports offline
+        invalidData:
+          type: boolean
+          description: When true, corrupt out-of-range readings are injected
+        communicationFailure:
+          type: boolean
+          description: When true, the communication link is held down
     SensorReading:
       type: object
       description: Raw sensor readings for the current tick.
@@ -391,6 +459,7 @@ components:
         - communication
         - driverState
         - activeAlert
+        - conditions
       properties:
         systemStatus:
           type: string
@@ -402,6 +471,8 @@ components:
           type: string
         currentScenario:
           type: string
+        conditions:
+          $ref: "#/components/schemas/SimConditions"
         sensorData:
           $ref: "#/components/schemas/SensorReading"
         sensorStatuses:

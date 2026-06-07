@@ -21,12 +21,27 @@ export const HealthCheckResponse = zod.object({
  * Returns current driver state, sensor data, validation, communication, fatigue analysis and active alerts.
  * @summary Get current system status
  */
+export const getStatusResponseConditionsLaneDeviationCountMin = 0;
+export const getStatusResponseConditionsLaneDeviationCountMax = 10;
+
+
+
 export const GetStatusResponse = zod.object({
   "systemStatus": zod.string(),
   "sessionId": zod.string(),
   "systemMode": zod.string(),
   "startupTime": zod.string(),
   "currentScenario": zod.string(),
+  "conditions": zod.object({
+  "drivingDuration": zod.enum(['normal', 'long', 'extended']).describe('Driving duration condition (low\/medium\/high risk)'),
+  "eyeActivity": zod.enum(['normal', 'abnormal-blink', 'long-closure']).describe('Eye activity condition (low\/medium\/high risk)'),
+  "laneDeviationCount": zod.number().min(getStatusResponseConditionsLaneDeviationCountMin).max(getStatusResponseConditionsLaneDeviationCountMax).describe('Number of recent lane deviation events (0=low, 1-2=medium, 3+=high)'),
+  "reactionTime": zod.enum(['normal', 'delayed', 'very-slow']).describe('Reaction time condition (low\/medium\/high risk)'),
+  "steeringGrip": zod.enum(['strong', 'normal', 'weak']).describe('Steering grip condition (low\/normal\/high risk)'),
+  "sensorFailure": zod.boolean().describe('When true, the eye-tracking sensor reports offline'),
+  "invalidData": zod.boolean().describe('When true, corrupt out-of-range readings are injected'),
+  "communicationFailure": zod.boolean().describe('When true, the communication link is held down')
+}).describe('Centralized virtual-sensor condition state. Each field is adjustable independently.'),
   "sensorData": zod.object({
   "timestamp": zod.string(),
   "drivingDuration": zod.number().nullable().describe('Continuous driving time in minutes'),
@@ -142,12 +157,134 @@ export const SimulateBody = zod.object({
   "scenario": zod.enum(['normal', 'long-driving', 'abnormal-eye-closure', 'repeated-lane-deviation', 'slow-reaction', 'weak-grip', 'sensor-failure', 'invalid-data', 'communication-failure', 'high-fatigue']).describe('Scenario identifier')
 })
 
+export const simulateResponseConditionsLaneDeviationCountMin = 0;
+export const simulateResponseConditionsLaneDeviationCountMax = 10;
+
+
+
 export const SimulateResponse = zod.object({
   "systemStatus": zod.string(),
   "sessionId": zod.string(),
   "systemMode": zod.string(),
   "startupTime": zod.string(),
   "currentScenario": zod.string(),
+  "conditions": zod.object({
+  "drivingDuration": zod.enum(['normal', 'long', 'extended']).describe('Driving duration condition (low\/medium\/high risk)'),
+  "eyeActivity": zod.enum(['normal', 'abnormal-blink', 'long-closure']).describe('Eye activity condition (low\/medium\/high risk)'),
+  "laneDeviationCount": zod.number().min(simulateResponseConditionsLaneDeviationCountMin).max(simulateResponseConditionsLaneDeviationCountMax).describe('Number of recent lane deviation events (0=low, 1-2=medium, 3+=high)'),
+  "reactionTime": zod.enum(['normal', 'delayed', 'very-slow']).describe('Reaction time condition (low\/medium\/high risk)'),
+  "steeringGrip": zod.enum(['strong', 'normal', 'weak']).describe('Steering grip condition (low\/normal\/high risk)'),
+  "sensorFailure": zod.boolean().describe('When true, the eye-tracking sensor reports offline'),
+  "invalidData": zod.boolean().describe('When true, corrupt out-of-range readings are injected'),
+  "communicationFailure": zod.boolean().describe('When true, the communication link is held down')
+}).describe('Centralized virtual-sensor condition state. Each field is adjustable independently.'),
+  "sensorData": zod.object({
+  "timestamp": zod.string(),
+  "drivingDuration": zod.number().nullable().describe('Continuous driving time in minutes'),
+  "blinkRate": zod.number().nullable().describe('Blinks per minute'),
+  "eyeClosureDuration": zod.number().nullable().describe('Longest eye closure in seconds'),
+  "laneDeviation": zod.number().nullable().describe('Recent lane deviation events count'),
+  "reactionTime": zod.number().nullable().describe('Driver reaction time in milliseconds'),
+  "steeringGripPressure": zod.number().nullable().describe('Steering grip pressure percentage'),
+  "steeringStability": zod.number().nullable().describe('Steering grip stability percentage'),
+  "confidenceScore": zod.number().describe('Overall data confidence 0-100')
+}).describe('Raw sensor readings for the current tick.'),
+  "sensorStatuses": zod.array(zod.object({
+  "sensorId": zod.string(),
+  "sensorType": zod.string(),
+  "label": zod.string(),
+  "status": zod.enum(['normal', 'warning', 'high', 'offline']),
+  "valid": zod.boolean(),
+  "display": zod.string().describe('Human-readable value with unit'),
+  "classification": zod.string().optional().describe('normal \/ warning \/ high \/ weak \/ unstable etc.')
+})),
+  "fatigue": zod.object({
+  "fatigueScore": zod.number().describe('Final weighted fatigue score 0-100'),
+  "fatigueLevel": zod.enum(['Normal', 'Warning', 'High Fatigue']),
+  "reason": zod.string(),
+  "sensorRisks": zod.object({
+  "eyeActivity": zod.number(),
+  "laneDeviation": zod.number(),
+  "reactionTime": zod.number(),
+  "drivingDuration": zod.number(),
+  "steeringGrip": zod.number()
+})
+}),
+  "validation": zod.object({
+  "validationStatus": zod.enum(['ok', 'degraded', 'error']),
+  "invalidDataCount": zod.number(),
+  "lastValidationTime": zod.string(),
+  "errors": zod.array(zod.string())
+}),
+  "communication": zod.object({
+  "connectionStatus": zod.enum(['online', 'retrying', 'offline']),
+  "retryCount": zod.number(),
+  "messageCount": zod.number(),
+  "lastMessageTime": zod.string()
+}),
+  "driverState": zod.object({
+  "fatigueLevel": zod.string(),
+  "driverStatus": zod.string(),
+  "riskScore": zod.number(),
+  "isCritical": zod.boolean(),
+  "lastUpdated": zod.string()
+}),
+  "activeAlert": zod.union([zod.object({
+  "alertId": zod.string(),
+  "message": zod.string(),
+  "severity": zod.enum(['low', 'medium', 'high', 'critical']),
+  "riskLevel": zod.enum(['low', 'medium', 'high', 'critical']),
+  "fatigueScore": zod.number(),
+  "reason": zod.string(),
+  "source": zod.string(),
+  "timestamp": zod.string(),
+  "acknowledged": zod.boolean(),
+  "acknowledgedAt": zod.string().nullish()
+}),zod.null()])
+})
+
+
+/**
+ * Updates the centralized simulation condition state (each field independent) and re-runs the analysis pipeline.
+ * @summary Set virtual sensor conditions
+ */
+export const setConditionsBodyLaneDeviationCountMin = 0;
+export const setConditionsBodyLaneDeviationCountMax = 10;
+
+
+
+export const SetConditionsBody = zod.object({
+  "drivingDuration": zod.enum(['normal', 'long', 'extended']).describe('Driving duration condition (low\/medium\/high risk)'),
+  "eyeActivity": zod.enum(['normal', 'abnormal-blink', 'long-closure']).describe('Eye activity condition (low\/medium\/high risk)'),
+  "laneDeviationCount": zod.number().min(setConditionsBodyLaneDeviationCountMin).max(setConditionsBodyLaneDeviationCountMax).describe('Number of recent lane deviation events (0=low, 1-2=medium, 3+=high)'),
+  "reactionTime": zod.enum(['normal', 'delayed', 'very-slow']).describe('Reaction time condition (low\/medium\/high risk)'),
+  "steeringGrip": zod.enum(['strong', 'normal', 'weak']).describe('Steering grip condition (low\/normal\/high risk)'),
+  "sensorFailure": zod.boolean().describe('When true, the eye-tracking sensor reports offline'),
+  "invalidData": zod.boolean().describe('When true, corrupt out-of-range readings are injected'),
+  "communicationFailure": zod.boolean().describe('When true, the communication link is held down')
+}).describe('Centralized virtual-sensor condition state. Each field is adjustable independently.')
+
+export const setConditionsResponseConditionsLaneDeviationCountMin = 0;
+export const setConditionsResponseConditionsLaneDeviationCountMax = 10;
+
+
+
+export const SetConditionsResponse = zod.object({
+  "systemStatus": zod.string(),
+  "sessionId": zod.string(),
+  "systemMode": zod.string(),
+  "startupTime": zod.string(),
+  "currentScenario": zod.string(),
+  "conditions": zod.object({
+  "drivingDuration": zod.enum(['normal', 'long', 'extended']).describe('Driving duration condition (low\/medium\/high risk)'),
+  "eyeActivity": zod.enum(['normal', 'abnormal-blink', 'long-closure']).describe('Eye activity condition (low\/medium\/high risk)'),
+  "laneDeviationCount": zod.number().min(setConditionsResponseConditionsLaneDeviationCountMin).max(setConditionsResponseConditionsLaneDeviationCountMax).describe('Number of recent lane deviation events (0=low, 1-2=medium, 3+=high)'),
+  "reactionTime": zod.enum(['normal', 'delayed', 'very-slow']).describe('Reaction time condition (low\/medium\/high risk)'),
+  "steeringGrip": zod.enum(['strong', 'normal', 'weak']).describe('Steering grip condition (low\/normal\/high risk)'),
+  "sensorFailure": zod.boolean().describe('When true, the eye-tracking sensor reports offline'),
+  "invalidData": zod.boolean().describe('When true, corrupt out-of-range readings are injected'),
+  "communicationFailure": zod.boolean().describe('When true, the communication link is held down')
+}).describe('Centralized virtual-sensor condition state. Each field is adjustable independently.'),
   "sensorData": zod.object({
   "timestamp": zod.string(),
   "drivingDuration": zod.number().nullable().describe('Continuous driving time in minutes'),
@@ -222,12 +359,27 @@ export const AcknowledgeAlertBody = zod.object({
   "alertId": zod.string()
 })
 
+export const acknowledgeAlertResponseConditionsLaneDeviationCountMin = 0;
+export const acknowledgeAlertResponseConditionsLaneDeviationCountMax = 10;
+
+
+
 export const AcknowledgeAlertResponse = zod.object({
   "systemStatus": zod.string(),
   "sessionId": zod.string(),
   "systemMode": zod.string(),
   "startupTime": zod.string(),
   "currentScenario": zod.string(),
+  "conditions": zod.object({
+  "drivingDuration": zod.enum(['normal', 'long', 'extended']).describe('Driving duration condition (low\/medium\/high risk)'),
+  "eyeActivity": zod.enum(['normal', 'abnormal-blink', 'long-closure']).describe('Eye activity condition (low\/medium\/high risk)'),
+  "laneDeviationCount": zod.number().min(acknowledgeAlertResponseConditionsLaneDeviationCountMin).max(acknowledgeAlertResponseConditionsLaneDeviationCountMax).describe('Number of recent lane deviation events (0=low, 1-2=medium, 3+=high)'),
+  "reactionTime": zod.enum(['normal', 'delayed', 'very-slow']).describe('Reaction time condition (low\/medium\/high risk)'),
+  "steeringGrip": zod.enum(['strong', 'normal', 'weak']).describe('Steering grip condition (low\/normal\/high risk)'),
+  "sensorFailure": zod.boolean().describe('When true, the eye-tracking sensor reports offline'),
+  "invalidData": zod.boolean().describe('When true, corrupt out-of-range readings are injected'),
+  "communicationFailure": zod.boolean().describe('When true, the communication link is held down')
+}).describe('Centralized virtual-sensor condition state. Each field is adjustable independently.'),
   "sensorData": zod.object({
   "timestamp": zod.string(),
   "drivingDuration": zod.number().nullable().describe('Continuous driving time in minutes'),
@@ -298,12 +450,27 @@ export const AcknowledgeAlertResponse = zod.object({
  * Resets sensors, fatigue analysis and active alerts and starts a new session.
  * @summary Reset the simulation session
  */
+export const resetSessionResponseConditionsLaneDeviationCountMin = 0;
+export const resetSessionResponseConditionsLaneDeviationCountMax = 10;
+
+
+
 export const ResetSessionResponse = zod.object({
   "systemStatus": zod.string(),
   "sessionId": zod.string(),
   "systemMode": zod.string(),
   "startupTime": zod.string(),
   "currentScenario": zod.string(),
+  "conditions": zod.object({
+  "drivingDuration": zod.enum(['normal', 'long', 'extended']).describe('Driving duration condition (low\/medium\/high risk)'),
+  "eyeActivity": zod.enum(['normal', 'abnormal-blink', 'long-closure']).describe('Eye activity condition (low\/medium\/high risk)'),
+  "laneDeviationCount": zod.number().min(resetSessionResponseConditionsLaneDeviationCountMin).max(resetSessionResponseConditionsLaneDeviationCountMax).describe('Number of recent lane deviation events (0=low, 1-2=medium, 3+=high)'),
+  "reactionTime": zod.enum(['normal', 'delayed', 'very-slow']).describe('Reaction time condition (low\/medium\/high risk)'),
+  "steeringGrip": zod.enum(['strong', 'normal', 'weak']).describe('Steering grip condition (low\/normal\/high risk)'),
+  "sensorFailure": zod.boolean().describe('When true, the eye-tracking sensor reports offline'),
+  "invalidData": zod.boolean().describe('When true, corrupt out-of-range readings are injected'),
+  "communicationFailure": zod.boolean().describe('When true, the communication link is held down')
+}).describe('Centralized virtual-sensor condition state. Each field is adjustable independently.'),
   "sensorData": zod.object({
   "timestamp": zod.string(),
   "drivingDuration": zod.number().nullable().describe('Continuous driving time in minutes'),

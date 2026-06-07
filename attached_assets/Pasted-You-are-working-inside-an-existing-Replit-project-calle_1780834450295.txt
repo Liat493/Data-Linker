@@ -1,0 +1,218 @@
+You are working inside an existing Replit project called Drive Aware.
+
+Before making changes:
+1. Inspect the current file structure.
+2. Understand how the app currently runs.
+3. Identify where the Simulation Sandbox UI is implemented.
+4. Identify where simulation button logic is handled.
+
+Important:
+Do not rebuild the project from scratch.
+Do not delete working files.
+Do not replace the whole dashboard.
+Do not change unrelated modules.
+Keep the current Replit run command working.
+Only extend the current Simulation Sandbox UI and simulation state logic.
+The goal is to improve the existing buttons into adjustable sensor controls.
+
+The current Simulation Sandbox has buttons such as:
+- normal
+- long driving
+- abnormal eye closure
+- repeated lane deviation
+- slow reaction
+- weak grip
+- sensor failure
+- invalid data
+- communication failure
+- high fatigue
+- reset
+- clear log
+
+I want to replace or improve these controls so they behave like real adjustable virtual sensor conditions.
+
+Main requirement:
+Each sensor condition must be adjustable independently, and changing one condition must not reset the others.
+
+For example:
+If Steering Grip is set to Weak,
+Driving Duration is set to Long,
+Lane Deviation Events is set to 4,
+and then I change Eye Activity from Normal to Long Eye Closure,
+only Eye Activity should change.
+All other active conditions must remain unchanged.
+
+Use a centralized simulation state object that stores the current condition of every sensor:
+- drivingDurationState
+- eyeActivityState
+- laneDeviationCount
+- reactionTimeState
+- steeringGripState
+- sensorFailureState
+- invalidDataState
+- communicationFailureState
+
+Each control should update only its own field in this shared state.
+After every change, re-run the existing system pipeline:
+Virtual Sensors
+→ Validation Layer
+→ Communication Layer
+→ AI / Analysis Layer
+→ Alert Manager
+→ Dashboard
+→ Event Log
+
+Do not update dashboard results directly from button clicks.
+The buttons should update sensor conditions only, and the existing system logic should calculate the results.
+
+==================================================
+NEW SIMULATION SANDBOX UI
+==================================================
+
+Improve the Simulation Sandbox visually.
+
+Create clear control groups/cards:
+
+1. Driving Duration
+Options:
+- Normal Drive
+- Long Drive
+- Extended Drive
+
+Risk mapping:
+- Normal Drive = low risk
+- Long Drive = medium risk
+- Extended Drive = high risk
+
+2. Eye Activity
+Options:
+- Normal
+- Abnormal Blink
+- Long Eye Closure / Critical
+
+Risk mapping:
+- Normal = low risk
+- Abnormal Blink = medium risk
+- Long Eye Closure / Critical = high risk
+
+3. Reaction Time
+Options:
+- Normal
+- Delayed
+- Very Slow / No Response
+
+Risk mapping:
+- Normal = low risk
+- Delayed = medium risk
+- Very Slow / No Response = high risk
+
+4. Steering Grip
+Options:
+- Strong / Stable
+- Normal
+- Weak
+
+Risk mapping:
+- Strong / Stable = low risk
+- Normal = medium or normal risk according to current logic
+- Weak = high risk
+
+5. Lane Deviation Events
+Replace the current repeated lane deviation button with a numeric control.
+
+Use one of these:
+- number input
+- plus/minus stepper
+- slider
+
+Range:
+0 to 10
+
+Risk mapping:
+- 0 = low risk / stable lane keeping
+- 1–2 = medium risk / occasional lane deviation
+- 3+ = high risk / repeated lane deviations
+
+If the existing config already has thresholds, keep the thresholds configurable.
+
+==================================================
+GLOBAL BUTTONS
+==================================================
+
+Keep these global actions:
+
+1. Reset to Normal
+This should replace the current "normal" behavior.
+
+When clicked, reset ALL sensor conditions to normal:
+- driving duration = normal
+- eye activity = normal
+- lane deviation count = 0
+- reaction time = normal
+- steering grip = stable/normal
+- sensor failure = off
+- invalid data = off
+- communication failure = off
+
+2. High Fatigue Scenario
+This is a shortcut demo button and is allowed to update multiple sensors at once.
+
+When clicked, set:
+- driving duration = extended
+- eye activity = long eye closure / critical
+- lane deviation count = 4 or more
+- reaction time = very slow
+- steering grip = weak
+
+3. Clear Log
+Keep the current clear log behavior working.
+
+==================================================
+VISUAL REQUIREMENTS
+==================================================
+
+Make the UI look clearer for presentation.
+
+Requirements:
+- no text overlap
+- larger readable buttons
+- clear selected state
+- active option should be visually highlighted
+- each sensor group should have a title
+- spacing should be consistent
+- layout should be responsive
+- selected risk level should be easy to understand
+- use visual styling for risk levels if possible:
+  - low = safe/normal style
+  - medium = warning style
+  - high = danger style
+
+Add a summary panel called:
+Current Active Conditions
+
+It should display:
+- Driving Duration: current selected value
+- Eye Activity: current selected value
+- Lane Deviations: selected number
+- Reaction Time: current selected value
+- Steering Grip: current selected value
+- Sensor Failure: on/off
+- Invalid Data: on/off
+- Communication Failure: on/off
+
+==================================================
+IMPORTANT IMPLEMENTATION RULES
+==================================================
+
+1. Do not reset all states when one button is clicked.
+2. Only Reset to Normal can reset all sensor states.
+3. Only High Fatigue Scenario can change multiple sensor states at once.
+4. Every other control changes only one sensor condition.
+5. Keep existing validation, communication, AI, alert, dashboard, and event log behavior working.
+6. If existing functions already exist, extend them instead of duplicating.
+7. Make sure the app still runs in Replit after the changes.
+8. After finishing, explain:
+   - which files changed
+   - how the new simulation state works
+   - how to test combined conditions
+   - how to reset everything to normal

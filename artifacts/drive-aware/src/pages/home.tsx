@@ -1,22 +1,166 @@
-import React, { useMemo } from "react";
-import { 
-  useGetStatus, 
-  useGetEvents, 
-  useSimulate, 
-  useAcknowledgeAlert, 
-  useResetSession, 
+import React from "react";
+import {
+  useGetStatus,
+  useGetEvents,
+  useAcknowledgeAlert,
+  useResetSession,
   useClearLog,
+  useSetConditions,
   getGetStatusQueryKey,
   getGetEventsQueryKey,
-  SimulationInputScenario
+  SimConditionsDrivingDuration,
+  SimConditionsEyeActivity,
+  SimConditionsReactionTime,
+  SimConditionsSteeringGrip,
+  type SimConditions,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertTriangle, CheckCircle, Activity, Wifi, WifiOff, RefreshCw, XCircle, AlertOctagon } from "lucide-react";
+import { CheckCircle, Activity, Wifi, WifiOff, RefreshCw, XCircle, AlertOctagon, Minus, Plus, Zap } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+
+type Risk = "low" | "medium" | "high";
+
+const DEFAULT_CONDITIONS: SimConditions = {
+  drivingDuration: SimConditionsDrivingDuration.normal,
+  eyeActivity: SimConditionsEyeActivity.normal,
+  laneDeviationCount: 0,
+  reactionTime: SimConditionsReactionTime.normal,
+  steeringGrip: SimConditionsSteeringGrip.strong,
+  sensorFailure: false,
+  invalidData: false,
+  communicationFailure: false,
+};
+
+const HIGH_FATIGUE_CONDITIONS: SimConditions = {
+  drivingDuration: SimConditionsDrivingDuration.extended,
+  eyeActivity: SimConditionsEyeActivity["long-closure"],
+  laneDeviationCount: 5,
+  reactionTime: SimConditionsReactionTime["very-slow"],
+  steeringGrip: SimConditionsSteeringGrip.weak,
+  sensorFailure: false,
+  invalidData: false,
+  communicationFailure: false,
+};
+
+type Opt<T> = { value: T; label: string; risk: Risk };
+
+const DRIVING_OPTS: Opt<SimConditions["drivingDuration"]>[] = [
+  { value: SimConditionsDrivingDuration.normal, label: "Normal", risk: "low" },
+  { value: SimConditionsDrivingDuration.long, label: "Long", risk: "medium" },
+  { value: SimConditionsDrivingDuration.extended, label: "Extended", risk: "high" },
+];
+
+const EYE_OPTS: Opt<SimConditions["eyeActivity"]>[] = [
+  { value: SimConditionsEyeActivity.normal, label: "Normal", risk: "low" },
+  { value: SimConditionsEyeActivity["abnormal-blink"], label: "Abnormal Blink", risk: "medium" },
+  { value: SimConditionsEyeActivity["long-closure"], label: "Long Eye Closure", risk: "high" },
+];
+
+const REACTION_OPTS: Opt<SimConditions["reactionTime"]>[] = [
+  { value: SimConditionsReactionTime.normal, label: "Normal", risk: "low" },
+  { value: SimConditionsReactionTime.delayed, label: "Delayed", risk: "medium" },
+  { value: SimConditionsReactionTime["very-slow"], label: "Very Slow", risk: "high" },
+];
+
+const GRIP_OPTS: Opt<SimConditions["steeringGrip"]>[] = [
+  { value: SimConditionsSteeringGrip.strong, label: "Strong", risk: "low" },
+  { value: SimConditionsSteeringGrip.normal, label: "Normal", risk: "medium" },
+  { value: SimConditionsSteeringGrip.weak, label: "Weak", risk: "high" },
+];
+
+function laneRisk(count: number): Risk {
+  if (count >= 3) return "high";
+  if (count >= 1) return "medium";
+  return "low";
+}
+
+const RISK_LABEL: Record<Risk, string> = { low: "SAFE", medium: "WARNING", high: "DANGER" };
+
+const RISK_SELECTED: Record<Risk, string> = {
+  low: "border-emerald-500 bg-emerald-500/15 text-emerald-300 shadow-[0_0_16px_rgba(16,185,129,0.18)]",
+  medium: "border-orange-500 bg-orange-500/15 text-orange-300 shadow-[0_0_16px_rgba(249,115,22,0.18)]",
+  high: "border-destructive bg-destructive/15 text-destructive shadow-[0_0_16px_rgba(220,38,38,0.2)]",
+};
+
+const RISK_DOT: Record<Risk, string> = {
+  low: "bg-emerald-500",
+  medium: "bg-orange-500",
+  high: "bg-destructive",
+};
+
+const RISK_TEXT: Record<Risk, string> = {
+  low: "text-emerald-400",
+  medium: "text-orange-400",
+  high: "text-destructive",
+};
+
+function labelFor<T extends string | number>(opts: Opt<T>[], value: T): string {
+  return opts.find((o) => o.value === value)?.label ?? String(value);
+}
+
+function riskFor<T extends string | number>(opts: Opt<T>[], value: T): Risk {
+  return opts.find((o) => o.value === value)?.risk ?? "low";
+}
+
+function ControlGroup<T extends string | number>({
+  label,
+  options,
+  selected,
+  onSelect,
+  disabled,
+}: {
+  label: string;
+  options: Opt<T>[];
+  selected: T;
+  onSelect: (value: T) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div>
+      <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground mb-2 block">{label}</span>
+      <div className="grid grid-cols-3 gap-2">
+        {options.map((opt) => {
+          const isSelected = opt.value === selected;
+          return (
+            <button
+              key={String(opt.value)}
+              type="button"
+              disabled={disabled}
+              onClick={() => onSelect(opt.value)}
+              className={`relative rounded-md border px-2 py-3 text-xs font-mono font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                isSelected
+                  ? RISK_SELECTED[opt.risk]
+                  : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+              }`}
+            >
+              <span className={`absolute top-1.5 right-1.5 w-2 h-2 rounded-full ${isSelected ? RISK_DOT[opt.risk] : "bg-muted-foreground/30"}`} />
+              <span className="block leading-tight">{opt.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function ConditionRow({ label, value, risk }: { label: string; value: string; risk: Risk }) {
+  return (
+    <div className={`flex items-center justify-between rounded-md border px-3 py-2 ${RISK_SELECTED[risk]}`}>
+      <div className="flex items-center gap-2 min-w-0">
+        <span className={`w-2 h-2 rounded-full shrink-0 ${RISK_DOT[risk]}`} />
+        <span className="text-[11px] font-mono uppercase tracking-wide opacity-80 truncate">{label}</span>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <span className="text-xs font-mono font-bold">{value}</span>
+        <span className="text-[9px] font-mono font-bold uppercase opacity-70">{RISK_LABEL[risk]}</span>
+      </div>
+    </div>
+  );
+}
 
 export default function Home() {
   const queryClient = useQueryClient();
@@ -36,19 +180,26 @@ export default function Home() {
     }
   });
 
-  const simulateMut = useSimulate();
   const ackMut = useAcknowledgeAlert();
   const resetMut = useResetSession();
   const clearMut = useClearLog();
+  const setConditionsMut = useSetConditions();
 
-  const handleSimulate = (scenario: SimulationInputScenario) => {
-    simulateMut.mutate({ data: { scenario } }, {
-      onSuccess: () => {
+  const applyConditions = (conditions: SimConditions, toastMsg?: string) => {
+    setConditionsMut.mutate({ data: conditions }, {
+      onSuccess: (response) => {
+        queryClient.setQueryData(getGetStatusQueryKey(), response);
         queryClient.invalidateQueries({ queryKey: getGetStatusQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetEventsQueryKey() });
-        toast({ title: "Scenario Triggered", description: scenario });
+        if (toastMsg) toast({ title: toastMsg });
       }
     });
+  };
+
+  // Change a single field while preserving all other live conditions.
+  const setCondition = <K extends keyof SimConditions>(key: K, value: SimConditions[K]) => {
+    const current = status?.conditions ?? DEFAULT_CONDITIONS;
+    applyConditions({ ...current, [key]: value });
   };
 
   const handleAcknowledge = (alertId: string) => {
@@ -84,6 +235,9 @@ export default function Home() {
   if (statusLoading && !status) {
     return <div className="min-h-screen flex items-center justify-center text-primary">INITIALIZING INSTRUMENTS...</div>;
   }
+
+  const conditions: SimConditions = status?.conditions ?? DEFAULT_CONDITIONS;
+  const busy = setConditionsMut.isPending || resetMut.isPending;
 
   const fatigueLevel = status?.fatigue?.fatigueLevel || "Normal";
   const isHighFatigue = fatigueLevel === "High Fatigue";
@@ -213,38 +367,127 @@ export default function Home() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* SIMULATION CONTROLS */}
-        <Card className="col-span-1 lg:col-span-1">
-          <CardHeader>
+        {/* SIMULATION SANDBOX — INDEPENDENT CONDITION CONTROLS */}
+        <Card className="col-span-1 lg:col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="font-mono text-sm uppercase tracking-wider">Simulation Sandbox</CardTitle>
+            <span className="text-[11px] font-mono text-muted-foreground">ADJUST CONDITIONS INDEPENDENTLY</span>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-2">
-              {Object.values(SimulationInputScenario).map(sc => (
-                <Button 
-                  key={sc} 
-                  variant="outline" 
-                  size="sm" 
-                  className="text-xs font-mono justify-start text-left h-auto py-2"
-                  onClick={() => handleSimulate(sc)}
+          <CardContent className="space-y-5">
+            <ControlGroup
+              label="Driving Duration"
+              options={DRIVING_OPTS}
+              selected={conditions.drivingDuration}
+              onSelect={(v) => setCondition("drivingDuration", v)}
+              disabled={busy}
+            />
+            <ControlGroup
+              label="Eye Activity"
+              options={EYE_OPTS}
+              selected={conditions.eyeActivity}
+              onSelect={(v) => setCondition("eyeActivity", v)}
+              disabled={busy}
+            />
+            <ControlGroup
+              label="Reaction Time"
+              options={REACTION_OPTS}
+              selected={conditions.reactionTime}
+              onSelect={(v) => setCondition("reactionTime", v)}
+              disabled={busy}
+            />
+            <ControlGroup
+              label="Steering Grip"
+              options={GRIP_OPTS}
+              selected={conditions.steeringGrip}
+              onSelect={(v) => setCondition("steeringGrip", v)}
+              disabled={busy}
+            />
+
+            {/* LANE DEVIATION STEPPER */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Lane Deviation Events</span>
+                <span className={`text-[10px] font-mono font-bold uppercase ${RISK_TEXT[laneRisk(conditions.laneDeviationCount)]}`}>
+                  {RISK_LABEL[laneRisk(conditions.laneDeviationCount)]}
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-10 w-10 shrink-0"
+                  disabled={busy || conditions.laneDeviationCount <= 0}
+                  onClick={() => setCondition("laneDeviationCount", Math.max(0, conditions.laneDeviationCount - 1))}
                 >
-                  {sc.replace(/-/g, ' ')}
+                  <Minus className="w-4 h-4" />
                 </Button>
-              ))}
+                <div className="flex-1">
+                  <input
+                    type="range"
+                    min={0}
+                    max={10}
+                    step={1}
+                    value={conditions.laneDeviationCount}
+                    disabled={busy}
+                    onChange={(e) => setCondition("laneDeviationCount", Number(e.target.value))}
+                    className="w-full accent-primary cursor-pointer"
+                  />
+                  <div className="flex justify-between text-[9px] font-mono text-muted-foreground/60 mt-1">
+                    <span>0</span><span>5</span><span>10</span>
+                  </div>
+                </div>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="h-10 w-10 shrink-0"
+                  disabled={busy || conditions.laneDeviationCount >= 10}
+                  onClick={() => setCondition("laneDeviationCount", Math.min(10, conditions.laneDeviationCount + 1))}
+                >
+                  <Plus className="w-4 h-4" />
+                </Button>
+                <div className={`h-10 w-12 shrink-0 rounded-md border flex items-center justify-center font-mono text-lg font-bold ${RISK_SELECTED[laneRisk(conditions.laneDeviationCount)]}`}>
+                  {conditions.laneDeviationCount}
+                </div>
+              </div>
             </div>
-            <div className="flex gap-2 pt-4 border-t border-border">
-              <Button variant="secondary" className="flex-1 font-mono text-xs" onClick={handleReset}>
-                <RefreshCw className="w-3 h-3 mr-2" /> RESET
+
+            {/* GLOBAL ACTIONS */}
+            <div className="flex flex-wrap gap-2 pt-4 border-t border-border">
+              <Button variant="secondary" className="flex-1 min-w-[130px] font-mono text-xs h-10" onClick={handleReset} disabled={busy}>
+                <RefreshCw className="w-3.5 h-3.5 mr-2" /> RESET TO NORMAL
               </Button>
-              <Button variant="destructive" className="flex-1 font-mono text-xs" onClick={handleClearLog}>
-                <XCircle className="w-3 h-3 mr-2" /> CLEAR LOG
+              <Button
+                className="flex-1 min-w-[130px] font-mono text-xs h-10 bg-destructive/90 hover:bg-destructive text-destructive-foreground"
+                onClick={() => applyConditions(HIGH_FATIGUE_CONDITIONS, "High Fatigue Scenario")}
+                disabled={busy}
+              >
+                <Zap className="w-3.5 h-3.5 mr-2" /> HIGH FATIGUE SCENARIO
+              </Button>
+              <Button variant="outline" className="flex-1 min-w-[130px] font-mono text-xs h-10" onClick={handleClearLog} disabled={busy}>
+                <XCircle className="w-3.5 h-3.5 mr-2" /> CLEAR LOG
               </Button>
             </div>
           </CardContent>
         </Card>
 
+        {/* CURRENT ACTIVE CONDITIONS */}
+        <Card className="col-span-1 lg:col-span-1 flex flex-col">
+          <CardHeader className="pb-2">
+            <CardTitle className="font-mono text-sm uppercase tracking-wider">Current Active Conditions</CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1 space-y-2">
+            <ConditionRow label="Driving Duration" value={labelFor(DRIVING_OPTS, conditions.drivingDuration)} risk={riskFor(DRIVING_OPTS, conditions.drivingDuration)} />
+            <ConditionRow label="Eye Activity" value={labelFor(EYE_OPTS, conditions.eyeActivity)} risk={riskFor(EYE_OPTS, conditions.eyeActivity)} />
+            <ConditionRow label="Reaction Time" value={labelFor(REACTION_OPTS, conditions.reactionTime)} risk={riskFor(REACTION_OPTS, conditions.reactionTime)} />
+            <ConditionRow label="Steering Grip" value={labelFor(GRIP_OPTS, conditions.steeringGrip)} risk={riskFor(GRIP_OPTS, conditions.steeringGrip)} />
+            <ConditionRow label="Lane Deviation" value={`${conditions.laneDeviationCount} event${conditions.laneDeviationCount === 1 ? "" : "s"}`} risk={laneRisk(conditions.laneDeviationCount)} />
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4">
         {/* EVENT HISTORY */}
-        <Card className="col-span-1 lg:col-span-2 flex flex-col">
+        <Card className="col-span-1 flex flex-col">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="font-mono text-sm uppercase tracking-wider">Event Log</CardTitle>
             <Button variant="ghost" size="icon" onClick={() => queryClient.invalidateQueries({ queryKey: getGetEventsQueryKey() })}>

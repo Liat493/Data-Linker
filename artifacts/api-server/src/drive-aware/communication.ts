@@ -12,6 +12,7 @@ export class CommunicationLayer {
   private lastMessageTime = nowIso();
   private connectionStatus: CommunicationState["connectionStatus"] = "online";
   private faultTicksRemaining = 0;
+  private heldFault = false;
 
   reset(): void {
     this.retryCount = 0;
@@ -19,6 +20,7 @@ export class CommunicationLayer {
     this.lastMessageTime = nowIso();
     this.connectionStatus = "online";
     this.faultTicksRemaining = 0;
+    this.heldFault = false;
   }
 
   // Inject a transient communication fault lasting a few ticks.
@@ -27,9 +29,27 @@ export class CommunicationLayer {
     this.connectionStatus = "retrying";
   }
 
+  // Hold (or release) a persistent communication fault. Used by the
+  // communication-failure condition toggle: while active the link stays down.
+  holdFault(active: boolean): void {
+    this.heldFault = active;
+    if (active) {
+      this.connectionStatus = "offline";
+    } else {
+      this.faultTicksRemaining = 0;
+      this.connectionStatus = "online";
+    }
+  }
+
   // Attempt to transmit a message for this tick. Returns whether data was
   // successfully delivered to the analysis engine.
   transmit(): { delivered: boolean; justRecovered: boolean } {
+    if (this.heldFault) {
+      this.retryCount += 1;
+      this.connectionStatus = "offline";
+      return { delivered: false, justRecovered: false };
+    }
+
     if (this.faultTicksRemaining > 0) {
       this.faultTicksRemaining -= 1;
       this.retryCount += 1;
@@ -50,7 +70,7 @@ export class CommunicationLayer {
   }
 
   isFaulted(): boolean {
-    return this.faultTicksRemaining > 0;
+    return this.faultTicksRemaining > 0 || this.heldFault;
   }
 
   getState(): CommunicationState {

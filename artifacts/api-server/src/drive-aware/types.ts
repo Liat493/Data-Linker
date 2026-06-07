@@ -84,12 +84,27 @@ export interface DriverState {
   lastUpdated: string;
 }
 
+// Centralized virtual-sensor condition state. Each field is set independently
+// by the simulation sandbox controls; the sensor layer derives raw readings
+// from this object every tick.
+export interface SimConditions {
+  drivingDuration: "normal" | "long" | "extended";
+  eyeActivity: "normal" | "abnormal-blink" | "long-closure";
+  laneDeviationCount: number;
+  reactionTime: "normal" | "delayed" | "very-slow";
+  steeringGrip: "strong" | "normal" | "weak";
+  sensorFailure: boolean;
+  invalidData: boolean;
+  communicationFailure: boolean;
+}
+
 export interface SystemStatus {
   systemStatus: string;
   sessionId: string;
   systemMode: string;
   startupTime: string;
   currentScenario: string;
+  conditions: SimConditions;
   sensorData: SensorReading;
   sensorStatuses: SensorStatus[];
   fatigue: FatigueAnalysis;

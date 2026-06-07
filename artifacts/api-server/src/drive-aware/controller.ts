@@ -1,5 +1,6 @@
 import { logger } from "../lib/logger";
 import {
+  DEFAULT_CONDITIONS,
   HEARTBEAT_INTERVAL_MS,
   RISK_BANDS,
   TICK_INTERVAL_MS,
@@ -14,7 +15,7 @@ import {
   getEvents,
   loadEventLog,
 } from "./eventLog";
-import { readSensors } from "./sensors";
+import { readSensorsFromConditions, SCENARIO_TO_CONDITIONS } from "./sensors";
 import { validate } from "./validation";
 import { clamp, nowIso, randomId, round } from "./utils";
 import type {
@@ -26,6 +27,7 @@ import type {
   SensorReading,
   SensorStatus,
   ScenarioName,
+  SimConditions,
   SystemStatus,
   ValidationState,
 } from "./types";
@@ -35,7 +37,8 @@ import type {
 class DriveAwareController {
   private sessionId = randomId("session");
   private startupTime = nowIso();
-  private currentScenario: ScenarioName = "normal";
+  private currentScenario = "manual";
+  private conditions: SimConditions = { ...DEFAULT_CONDITIONS };
   private liveDuration = 30; // accumulated minutes for the active session
   private invalidDataCount = 0;
   private lastHeartbeat = 0;
@@ -75,12 +78,41 @@ class DriveAwareController {
     return getEvents();
   }
 
+  getConditions(): SimConditions {
+    return this.conditions;
+  }
+
+  // Centralized condition update. Replaces the whole condition state with the
+  // supplied object — callers (the sandbox controls) send the full state with a
+  // single field changed, so the others are preserved by construction.
+  setConditions(conditions: SimConditions): SystemStatus {
+    this.conditions = { ...conditions };
+    this.currentScenario = "manual";
+
+    // Keep the communication layer in sync with the persistent toggle.
+    this.comms.holdFault(conditions.communicationFailure);
+
+    this.logEvent({
+      eventType: "condition_change",
+      eventSource: "operator",
+      eventDescription: this.describeConditions(conditions),
+    });
+
+    // Recompute immediately so the response reflects the new conditions.
+    this.tick();
+    return this.latest;
+  }
+
+  // Legacy scenario endpoint preserved by translating a named scenario onto the
+  // centralized condition state (single sensor-generation path). Each scenario is
+  // a deterministic one-shot preset: it resets to defaults then applies the
+  // scenario's overrides, so prior conditions never leak across /simulate calls.
   setScenario(scenario: ScenarioName): SystemStatus {
+    const patch = SCENARIO_TO_CONDITIONS[scenario];
+    this.conditions = { ...DEFAULT_CONDITIONS, ...patch };
     this.currentScenario = scenario;
 
-    if (scenario === "communication-failure") {
-      this.comms.injectFault(3);
-    }
+    this.comms.holdFault(this.conditions.communicationFailure);
 
     this.logEvent({
       eventType: "scenario_change",
@@ -91,6 +123,18 @@ class DriveAwareController {
     // Recompute immediately so the response reflects the new scenario.
     this.tick();
     return this.latest;
+  }
+
+  private describeConditions(c: SimConditions): string {
+    const flags = [
+      c.sensorFailure ? "sensor-failure" : null,
+      c.invalidData ? "invalid-data" : null,
+      c.communicationFailure ? "comm-failure" : null,
+    ].filter(Boolean);
+    const base = `duration=${c.drivingDuration}, eye=${c.eyeActivity}, lane=${c.laneDeviationCount}, reaction=${c.reactionTime}, grip=${c.steeringGrip}`;
+    return flags.length > 0
+      ? `Conditions updated — ${base}, flags=[${flags.join(", ")}]`
+      : `Conditions updated — ${base}`;
   }
 
   acknowledgeActiveAlert(alertId: string): Alert | null {
@@ -115,7 +159,8 @@ class DriveAwareController {
   resetSession(): SystemStatus {
     this.sessionId = randomId("session");
     this.startupTime = nowIso();
-    this.currentScenario = "normal";
+    this.currentScenario = "manual";
+    this.conditions = { ...DEFAULT_CONDITIONS };
     this.liveDuration = 30;
     this.invalidDataCount = 0;
     this.lastHeartbeat = 0;
@@ -148,7 +193,7 @@ class DriveAwareController {
       // dashboard feels alive and long sessions accumulate naturally.
       this.liveDuration = round(this.liveDuration + 1);
 
-      const raw = readSensors(this.currentScenario, this.liveDuration);
+      const raw = readSensorsFromConditions(this.conditions, this.liveDuration);
 
       const { delivered } = this.comms.transmit();
       const commState = this.comms.getState();
@@ -165,6 +210,7 @@ class DriveAwareController {
           communication: commState,
           systemStatus: "degraded",
           currentScenario: this.currentScenario,
+          conditions: this.conditions,
           sessionId: this.sessionId,
         };
         return;
@@ -196,6 +242,7 @@ class DriveAwareController {
         systemMode: "simulation",
         startupTime: this.startupTime,
         currentScenario: this.currentScenario,
+        conditions: this.conditions,
         sensorData,
         sensorStatuses,
         fatigue,
@@ -354,7 +401,7 @@ class DriveAwareController {
   }
 
   private buildInitialStatus(): SystemStatus {
-    const cleaned = readSensors("normal", this.liveDuration);
+    const cleaned = readSensorsFromConditions(this.conditions, this.liveDuration);
     const validation: ValidationState = {
       validationStatus: "ok",
       invalidDataCount: 0,
@@ -368,6 +415,7 @@ class DriveAwareController {
       systemMode: "simulation",
       startupTime: this.startupTime,
       currentScenario: this.currentScenario,
+      conditions: this.conditions,
       sensorData: this.buildSensorReading(cleaned, validation),
       sensorStatuses: this.buildSensorStatuses(cleaned, fatigue),
       fatigue,

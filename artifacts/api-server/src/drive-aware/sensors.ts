@@ -1,170 +1,82 @@
+import { CONDITION_PROFILES, INVALID_DATA_INJECTION } from "./config";
 import { jitter, round } from "./utils";
-import type { RawSensorValues, ScenarioName } from "./types";
-
-// Baseline sensor profile for each scenario. `null` marks a simulated
-// hardware fault (offline sensor). `drivingDuration` of `null` means "keep
-// accumulating the live value" — it is filled in by the sensor module.
-
-interface Profile {
-  drivingDuration: number | null;
-  blinkRate: number | null;
-  eyeClosureDuration: number | null;
-  laneDeviation: number | null;
-  reactionTime: number | null;
-  steeringGripPressure: number | null;
-  steeringStability: number | null;
-  // Marks scenarios that intentionally emit corrupted values.
-  invalid?: boolean;
-}
-
-const PROFILES: Record<ScenarioName, Profile> = {
-  normal: {
-    drivingDuration: 30,
-    blinkRate: 16,
-    eyeClosureDuration: 0.2,
-    laneDeviation: 0,
-    reactionTime: 580,
-    steeringGripPressure: 82,
-    steeringStability: 90,
-  },
-  "long-driving": {
-    drivingDuration: 265,
-    blinkRate: 14,
-    eyeClosureDuration: 0.4,
-    laneDeviation: 1,
-    reactionTime: 760,
-    steeringGripPressure: 68,
-    steeringStability: 78,
-  },
-  "abnormal-eye-closure": {
-    drivingDuration: 95,
-    blinkRate: 7,
-    eyeClosureDuration: 2.2,
-    laneDeviation: 1,
-    reactionTime: 820,
-    steeringGripPressure: 70,
-    steeringStability: 76,
-  },
-  "repeated-lane-deviation": {
-    drivingDuration: 110,
-    blinkRate: 15,
-    eyeClosureDuration: 0.5,
-    laneDeviation: 5,
-    reactionTime: 900,
-    steeringGripPressure: 66,
-    steeringStability: 60,
-  },
-  "slow-reaction": {
-    drivingDuration: 120,
-    blinkRate: 13,
-    eyeClosureDuration: 0.6,
-    laneDeviation: 2,
-    reactionTime: 1450,
-    steeringGripPressure: 64,
-    steeringStability: 70,
-  },
-  "weak-grip": {
-    drivingDuration: 90,
-    blinkRate: 15,
-    eyeClosureDuration: 0.4,
-    laneDeviation: 1,
-    reactionTime: 720,
-    steeringGripPressure: 28,
-    steeringStability: 44,
-  },
-  "sensor-failure": {
-    // Eye-tracking sensor goes offline.
-    drivingDuration: 80,
-    blinkRate: null,
-    eyeClosureDuration: null,
-    laneDeviation: 1,
-    reactionTime: 700,
-    steeringGripPressure: 74,
-    steeringStability: 82,
-  },
-  "invalid-data": {
-    // Out-of-range corrupt readings; validation should reject them.
-    drivingDuration: 70,
-    blinkRate: 16,
-    eyeClosureDuration: 0.3,
-    laneDeviation: -5,
-    reactionTime: 99999,
-    steeringGripPressure: 80,
-    steeringStability: 88,
-    invalid: true,
-  },
-  "communication-failure": {
-    drivingDuration: 85,
-    blinkRate: 16,
-    eyeClosureDuration: 0.3,
-    laneDeviation: 1,
-    reactionTime: 690,
-    steeringGripPressure: 78,
-    steeringStability: 86,
-  },
-  "high-fatigue": {
-    drivingDuration: 300,
-    blinkRate: 6,
-    eyeClosureDuration: 2.6,
-    laneDeviation: 6,
-    reactionTime: 1650,
-    steeringGripPressure: 24,
-    steeringStability: 34,
-  },
-} as unknown as Record<ScenarioName, Profile>;
-
-export function getProfile(scenario: ScenarioName): Profile {
-  return PROFILES[scenario];
-}
-
-export function isInvalidScenario(scenario: ScenarioName): boolean {
-  return PROFILES[scenario].invalid === true;
-}
+import type { RawSensorValues, ScenarioName, SimConditions } from "./types";
 
 function noisy(base: number | null, amount: number, min = 0): number | null {
   if (base === null) return null;
   return Math.max(min, round(base + jitter(amount)));
 }
 
-// Produce a raw reading from the active scenario profile. `liveDuration` is the
-// continuously accumulated driving time so that duration always advances in
-// real time regardless of the active scenario's baseline.
-export function readSensors(
-  scenario: ScenarioName,
+// Produce a raw sensor reading from the centralized condition state.
+// `liveDuration` is the continuously accumulated driving time so duration always
+// advances in real time but never drops below the selected condition baseline.
+export function readSensorsFromConditions(
+  conditions: SimConditions,
   liveDuration: number,
 ): RawSensorValues {
-  const profile = PROFILES[scenario];
+  const eye = CONDITION_PROFILES.eyeActivity[conditions.eyeActivity];
+  const grip = CONDITION_PROFILES.steeringGrip[conditions.steeringGrip];
+  const reactionBase = CONDITION_PROFILES.reactionTime[conditions.reactionTime];
+  const durationBase = CONDITION_PROFILES.drivingDuration[conditions.drivingDuration];
 
-  // Driving duration tracks the live accumulator but never drops below the
-  // scenario baseline (so "long-driving"/"high-fatigue" jump immediately).
-  const duration =
-    profile.drivingDuration === null
-      ? null
-      : Math.max(liveDuration, profile.drivingDuration);
+  // The eye-tracking sensor reports offline when the sensor-failure condition is
+  // active (both eye sub-signals drop to null).
+  const blinkBase = conditions.sensorFailure ? null : eye.blinkRate;
+  const eyeClosureBase = conditions.sensorFailure ? null : eye.eyeClosureDuration;
 
-  if (profile.invalid) {
-    // Emit the corrupt values mostly unchanged so validation can flag them.
-    return {
-      drivingDuration: duration,
-      blinkRate: profile.blinkRate,
-      eyeClosureDuration: profile.eyeClosureDuration,
-      laneDeviation: profile.laneDeviation,
-      reactionTime: profile.reactionTime,
-      steeringGripPressure: profile.steeringGripPressure,
-      steeringStability: profile.steeringStability,
-    };
+  const duration = Math.max(liveDuration, durationBase);
+
+  const raw: RawSensorValues = {
+    drivingDuration: round(duration),
+    blinkRate: noisy(blinkBase, 1.2),
+    eyeClosureDuration: noisy(eyeClosureBase, 0.12),
+    // Lane deviation is taken directly from the numeric control so the value the
+    // operator selects is exactly what the pipeline sees.
+    laneDeviation: Math.max(0, Math.round(conditions.laneDeviationCount)),
+    reactionTime: noisy(reactionBase, 35, 80),
+    steeringGripPressure: noisy(grip.steeringGripPressure, 3),
+    steeringStability: noisy(grip.steeringStability, 3),
+  };
+
+  if (conditions.invalidData) {
+    // Overlay out-of-range corrupt values so the validation layer rejects them.
+    raw.reactionTime = INVALID_DATA_INJECTION.reactionTime;
+    raw.laneDeviation = INVALID_DATA_INJECTION.laneDeviation;
   }
 
-  return {
-    drivingDuration: duration === null ? null : round(duration),
-    blinkRate: noisy(profile.blinkRate, 1.2),
-    eyeClosureDuration: noisy(profile.eyeClosureDuration, 0.12),
-    laneDeviation:
-      profile.laneDeviation === null
-        ? null
-        : Math.max(0, Math.round(profile.laneDeviation + jitter(0.6))),
-    reactionTime: noisy(profile.reactionTime, 35, 80),
-    steeringGripPressure: noisy(profile.steeringGripPressure, 3),
-    steeringStability: noisy(profile.steeringStability, 3),
-  };
+  return raw;
 }
+
+// Legacy scenario → condition translation. The original /simulate endpoint
+// (and its OpenAPI enum) is preserved by mapping each named scenario onto the
+// equivalent condition state, so there is a single sensor-generation path.
+export const SCENARIO_TO_CONDITIONS: Record<
+  ScenarioName,
+  Partial<SimConditions>
+> = {
+  normal: {
+    drivingDuration: "normal",
+    eyeActivity: "normal",
+    laneDeviationCount: 0,
+    reactionTime: "normal",
+    steeringGrip: "strong",
+    sensorFailure: false,
+    invalidData: false,
+    communicationFailure: false,
+  },
+  "long-driving": { drivingDuration: "long", reactionTime: "delayed", steeringGrip: "normal" },
+  "abnormal-eye-closure": { eyeActivity: "long-closure" },
+  "repeated-lane-deviation": { laneDeviationCount: 5, steeringGrip: "normal" },
+  "slow-reaction": { reactionTime: "very-slow" },
+  "weak-grip": { steeringGrip: "weak" },
+  "sensor-failure": { sensorFailure: true },
+  "invalid-data": { invalidData: true },
+  "communication-failure": { communicationFailure: true },
+  "high-fatigue": {
+    drivingDuration: "extended",
+    eyeActivity: "long-closure",
+    laneDeviationCount: 5,
+    reactionTime: "very-slow",
+    steeringGrip: "weak",
+  },
+};

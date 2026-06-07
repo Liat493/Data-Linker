@@ -55,6 +55,64 @@ export const ALERT_CONFIG = {
   cooldownMs: 15000,
 } as const;
 
+// Baseline sensor values for each adjustable condition option. These map the
+// sandbox controls onto the virtual-sensor layer and are kept here so the
+// risk tuning is configurable without touching the generation logic.
+export const CONDITION_PROFILES = {
+  drivingDuration: {
+    normal: 30, // minutes (low risk)
+    long: 180, // medium risk
+    extended: 300, // high risk
+  },
+  eyeActivity: {
+    normal: { blinkRate: 16, eyeClosureDuration: 0.2 }, // low risk
+    "abnormal-blink": { blinkRate: 9, eyeClosureDuration: 0.6 }, // medium risk
+    "long-closure": { blinkRate: 6, eyeClosureDuration: 2.6 }, // high / critical
+  },
+  reactionTime: {
+    normal: 580, // ms (low risk)
+    delayed: 950, // medium risk
+    "very-slow": 1650, // high / critical
+  },
+  steeringGrip: {
+    strong: { steeringGripPressure: 92, steeringStability: 95 }, // low risk
+    normal: { steeringGripPressure: 72, steeringStability: 82 }, // normal risk
+    weak: { steeringGripPressure: 28, steeringStability: 44 }, // high risk
+  },
+} as const;
+
+// Corrupt readings injected when the invalid-data condition is active. They are
+// deliberately outside VALID_RANGES so the validation layer rejects them.
+export const INVALID_DATA_INJECTION = {
+  reactionTime: 99999,
+  laneDeviation: -5,
+} as const;
+
+// Default (all-normal) condition state used on startup and "Reset to Normal".
+export const DEFAULT_CONDITIONS = {
+  drivingDuration: "normal",
+  eyeActivity: "normal",
+  laneDeviationCount: 0,
+  reactionTime: "normal",
+  steeringGrip: "strong",
+  sensorFailure: false,
+  invalidData: false,
+  communicationFailure: false,
+} as const;
+
+// High-fatigue demo shortcut: a single click that drives every sensor into a
+// dangerous condition at once.
+export const HIGH_FATIGUE_CONDITIONS = {
+  drivingDuration: "extended",
+  eyeActivity: "long-closure",
+  laneDeviationCount: 5,
+  reactionTime: "very-slow",
+  steeringGrip: "weak",
+  sensorFailure: false,
+  invalidData: false,
+  communicationFailure: false,
+} as const;
+
 // How often the simulation engine recomputes (ms).
 export const TICK_INTERVAL_MS = 1000;
 
