@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Drive Aware"
+version = "1.0.0"
+id = "artifacts/drive-aware"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23143
+
+[services.development]
+run = "pnpm --filter @workspace/drive-aware run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/drive-aware", "run", "build" ]
+publicDir = "artifacts/drive-aware/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23143"
+BASE_PATH = "/"

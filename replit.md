@@ -1,6 +1,6 @@
-# [Project name]
+# Drive Aware
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+An AI-based driver fatigue detection simulation: a real-time cockpit dashboard backed by a simulation engine that reads virtual sensors, validates them, scores fatigue, raises alerts, and persists an event log.
 
 ## Run & Operate
 
@@ -22,15 +22,23 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- API contract (source of truth): `lib/api-spec/openapi.yaml` → generates `@workspace/api-client-react` hooks and `@workspace/api-zod` schemas.
+- Backend simulation engine: `artifacts/api-server/src/drive-aware/` (config, sensors, validation, communication, aiEngine, criticalTriggers, alertManager, eventLog, controller).
+- Backend routes: `artifacts/api-server/src/routes/driveaware.ts` (registered in `routes/index.ts`).
+- Frontend dashboard: `artifacts/drive-aware/src/pages/home.tsx`.
+- Event log file: `artifacts/api-server/data/event_log.json` (file-based JSON storage, no database).
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- No database — events are persisted to a JSON file per the simulation spec. All disk writes flow through a single serialized chain that snapshots the cache at execution time (prevents stale writes resurrecting cleared records) and uses atomic temp-file + rename.
+- The simulation is a singleton controller running a 1s tick loop that holds all live state in memory; routes are thin and call into it.
+- The AI fatigue engine renormalizes sensor weights over only the available (non-null) sensors, so offline or validation-rejected sensors are ignored rather than dragging the score down.
+- Critical triggers fire independently of the weighted average so a single dangerous signal (e.g. prolonged eye closure) escalates immediately.
+- `clear-log` audits via the structured logger only — it must never write a "log_cleared" event back into the store it just cleared.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+Real-time driver fatigue cockpit: a centerpiece fatigue score/level, per-sensor cards (driving duration, eye activity, lane deviation, reaction time, steering grip) with risk contributions, an active-alert panel with acknowledge, a system health strip (validation + communication), a live event history, and a simulation sandbox with 10 scenarios plus reset/clear controls.
 
 ## User preferences
 
@@ -38,7 +46,8 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Frontend must map sensor cards to `fatigue.sensorRisks` by `sensorId` (hyphenated) → camelCase key, not by `sensorType`. A mismatch silently shows RISK: 0.
+- Hyphenated scenario keys (e.g. `"high-fatigue"`) must be quoted in TS object literals.
 
 ## Pointers
 

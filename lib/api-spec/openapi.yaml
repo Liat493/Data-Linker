@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: driveaware
+    description: Drive Aware fatigue detection operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,110 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /status:
+    get:
+      operationId: getStatus
+      tags: [driveaware]
+      summary: Get current system status
+      description: Returns current driver state, sensor data, validation, communication, fatigue analysis and active alerts.
+      responses:
+        "200":
+          description: Current status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStatus"
+  /events:
+    get:
+      operationId: getEvents
+      tags: [driveaware]
+      summary: Get event log
+      description: Returns all stored event log records, newest first.
+      responses:
+        "200":
+          description: Event log records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EventRecord"
+  /simulate:
+    post:
+      operationId: simulate
+      tags: [driveaware]
+      summary: Trigger a simulation scenario
+      description: Applies a named simulation scenario to the virtual sensors.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SimulationInput"
+      responses:
+        "200":
+          description: Updated status after applying the scenario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStatus"
+        "400":
+          description: Invalid scenario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /acknowledge-alert:
+    post:
+      operationId: acknowledgeAlert
+      tags: [driveaware]
+      summary: Acknowledge the active alert
+      description: Marks an active alert as acknowledged and logs the acknowledgement.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcknowledgeInput"
+      responses:
+        "200":
+          description: Updated status after acknowledgement
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStatus"
+        "404":
+          description: Alert not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
+  /reset-session:
+    post:
+      operationId: resetSession
+      tags: [driveaware]
+      summary: Reset the simulation session
+      description: Resets sensors, fatigue analysis and active alerts and starts a new session.
+      responses:
+        "200":
+          description: Status after reset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStatus"
+  /clear-log:
+    post:
+      operationId: clearLog
+      tags: [driveaware]
+      summary: Clear the event log
+      description: Deletes all stored event log records.
+      responses:
+        "200":
+          description: Cleared
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ClearLogResult"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +139,330 @@ components:
           type: string
       required:
         - status
-
+    ApiError:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    ClearLogResult:
+      type: object
+      properties:
+        cleared:
+          type: boolean
+        count:
+          type: integer
+      required:
+        - cleared
+        - count
+    SimulationInput:
+      type: object
+      required:
+        - scenario
+      properties:
+        scenario:
+          type: string
+          description: Scenario identifier
+          enum:
+            - normal
+            - long-driving
+            - abnormal-eye-closure
+            - repeated-lane-deviation
+            - slow-reaction
+            - weak-grip
+            - sensor-failure
+            - invalid-data
+            - communication-failure
+            - high-fatigue
+    AcknowledgeInput:
+      type: object
+      required:
+        - alertId
+      properties:
+        alertId:
+          type: string
+    SensorReading:
+      type: object
+      description: Raw sensor readings for the current tick.
+      required:
+        - timestamp
+        - drivingDuration
+        - blinkRate
+        - eyeClosureDuration
+        - laneDeviation
+        - reactionTime
+        - steeringGripPressure
+        - steeringStability
+        - confidenceScore
+      properties:
+        timestamp:
+          type: string
+        drivingDuration:
+          type: ["number", "null"]
+          description: Continuous driving time in minutes
+        blinkRate:
+          type: ["number", "null"]
+          description: Blinks per minute
+        eyeClosureDuration:
+          type: ["number", "null"]
+          description: Longest eye closure in seconds
+        laneDeviation:
+          type: ["number", "null"]
+          description: Recent lane deviation events count
+        reactionTime:
+          type: ["number", "null"]
+          description: Driver reaction time in milliseconds
+        steeringGripPressure:
+          type: ["number", "null"]
+          description: Steering grip pressure percentage
+        steeringStability:
+          type: ["number", "null"]
+          description: Steering grip stability percentage
+        confidenceScore:
+          type: number
+          description: Overall data confidence 0-100
+    SensorStatus:
+      type: object
+      required:
+        - sensorId
+        - sensorType
+        - label
+        - status
+        - valid
+        - display
+      properties:
+        sensorId:
+          type: string
+        sensorType:
+          type: string
+        label:
+          type: string
+        status:
+          type: string
+          enum: [normal, warning, high, offline]
+        valid:
+          type: boolean
+        display:
+          type: string
+          description: Human-readable value with unit
+        classification:
+          type: string
+          description: normal / warning / high / weak / unstable etc.
+    SensorRisks:
+      type: object
+      required:
+        - eyeActivity
+        - laneDeviation
+        - reactionTime
+        - drivingDuration
+        - steeringGrip
+      properties:
+        eyeActivity:
+          type: number
+        laneDeviation:
+          type: number
+        reactionTime:
+          type: number
+        drivingDuration:
+          type: number
+        steeringGrip:
+          type: number
+    FatigueAnalysis:
+      type: object
+      required:
+        - fatigueScore
+        - fatigueLevel
+        - reason
+        - sensorRisks
+      properties:
+        fatigueScore:
+          type: number
+          description: Final weighted fatigue score 0-100
+        fatigueLevel:
+          type: string
+          enum: [Normal, Warning, High Fatigue]
+        reason:
+          type: string
+        sensorRisks:
+          $ref: "#/components/schemas/SensorRisks"
+    ValidationState:
+      type: object
+      required:
+        - validationStatus
+        - invalidDataCount
+        - lastValidationTime
+        - errors
+      properties:
+        validationStatus:
+          type: string
+          enum: [ok, degraded, error]
+        invalidDataCount:
+          type: integer
+        lastValidationTime:
+          type: string
+        errors:
+          type: array
+          items:
+            type: string
+    CommunicationState:
+      type: object
+      required:
+        - connectionStatus
+        - retryCount
+        - messageCount
+        - lastMessageTime
+      properties:
+        connectionStatus:
+          type: string
+          enum: [online, retrying, offline]
+        retryCount:
+          type: integer
+        messageCount:
+          type: integer
+        lastMessageTime:
+          type: string
+    Alert:
+      type: object
+      required:
+        - alertId
+        - message
+        - severity
+        - riskLevel
+        - fatigueScore
+        - reason
+        - source
+        - timestamp
+        - acknowledged
+      properties:
+        alertId:
+          type: string
+        message:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high, critical]
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        fatigueScore:
+          type: number
+        reason:
+          type: string
+        source:
+          type: string
+        timestamp:
+          type: string
+        acknowledged:
+          type: boolean
+        acknowledgedAt:
+          type: ["string", "null"]
+    DriverState:
+      type: object
+      required:
+        - fatigueLevel
+        - driverStatus
+        - riskScore
+        - isCritical
+        - lastUpdated
+      properties:
+        fatigueLevel:
+          type: string
+        driverStatus:
+          type: string
+        riskScore:
+          type: number
+        isCritical:
+          type: boolean
+        lastUpdated:
+          type: string
+    SystemStatus:
+      type: object
+      required:
+        - systemStatus
+        - sessionId
+        - systemMode
+        - startupTime
+        - currentScenario
+        - sensorData
+        - sensorStatuses
+        - fatigue
+        - validation
+        - communication
+        - driverState
+        - activeAlert
+      properties:
+        systemStatus:
+          type: string
+        sessionId:
+          type: string
+        systemMode:
+          type: string
+        startupTime:
+          type: string
+        currentScenario:
+          type: string
+        sensorData:
+          $ref: "#/components/schemas/SensorReading"
+        sensorStatuses:
+          type: array
+          items:
+            $ref: "#/components/schemas/SensorStatus"
+        fatigue:
+          $ref: "#/components/schemas/FatigueAnalysis"
+        validation:
+          $ref: "#/components/schemas/ValidationState"
+        communication:
+          $ref: "#/components/schemas/CommunicationState"
+        driverState:
+          $ref: "#/components/schemas/DriverState"
+        activeAlert:
+          oneOf:
+            - $ref: "#/components/schemas/Alert"
+            - type: "null"
+    EventRecord:
+      type: object
+      required:
+        - eventId
+        - timestamp
+        - eventType
+        - eventSource
+        - eventDescription
+        - sessionId
+      properties:
+        eventId:
+          type: string
+        timestamp:
+          type: string
+        eventType:
+          type: string
+        eventSource:
+          type: string
+        eventDescription:
+          type: string
+        sessionId:
+          type: string
+        fatigueScore:
+          type: ["number", "null"]
+        riskLevel:
+          type: ["string", "null"]
+        fatigueLevel:
+          type: ["string", "null"]
+        reason:
+          type: ["string", "null"]
+        sensorRisks:
+          oneOf:
+            - $ref: "#/components/schemas/SensorRisks"
+            - type: "null"
+        sensorData:
+          oneOf:
+            - $ref: "#/components/schemas/SensorReading"
+            - type: "null"
+        alertMessage:
+          type: ["string", "null"]
+        severity:
+          type: ["string", "null"]
+        acknowledged:
+          type: ["boolean", "null"]
+        acknowledgedAt:
+          type: ["string", "null"]

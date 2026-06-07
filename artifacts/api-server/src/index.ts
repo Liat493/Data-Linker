@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { controller } from "./drive-aware/controller";
 
 const rawPort = process.env["PORT"];
 
@@ -22,4 +23,8 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+
+  controller.start().catch((startErr) => {
+    logger.error({ err: startErr }, "Failed to start Drive Aware controller");
+  });
 });

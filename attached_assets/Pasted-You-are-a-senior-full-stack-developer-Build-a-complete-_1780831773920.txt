@@ -1,0 +1,785 @@
+You are a senior full-stack developer. 
+Build a complete simulation system based on the following project:
+
+Project Name:
+Drive Aware – AI-Based Driver Fatigue Detection System
+
+Goal:
+Create an IoT-based driver fatigue detection simulation that monitors a driver in real time using virtual sensors, validates the data, sends it through a communication layer, analyzes fatigue using an AI-style weighted scoring engine, generates alerts, displays everything on a dashboard, and stores events in persistent storage.
+
+Important:
+This is not a new system. Build the program according to the existing project hierarchy and requirements.
+Avoid duplicate implementations. If several requirements are similar, combine them into one clean module and make sure the behavior covers all related user stories.
+
+Technology:
+Use a simple web app that can run in Replit.
+Preferred stack:
+- Frontend: HTML, CSS, JavaScript
+- Backend: Node.js + Express
+- Storage: JSON file called event_log.json
+- No external database is required unless needed.
+- The app must be easy to run from Replit.
+
+==================================================
+SYSTEM ARCHITECTURE HIERARCHY
+==================================================
+
+The system must follow this hierarchy:
+
+1. Sensor Layer
+2. Validation Layer
+3. Communication Layer
+4. AI / Analysis Layer
+5. Alert Manager
+6. Dashboard Layer
+7. Event Log / Data Storage
+
+The data flow should be:
+
+Virtual Sensors 
+→ Data Validation 
+→ Communication Layer 
+→ AI Fatigue Analysis Engine 
+→ Critical Trigger Detection / Risk Alert 
+→ Alert Manager 
+→ Driver Dashboard 
+→ Event Log / Data Storage
+
+==================================================
+1. SENSOR LAYER – VIRTUAL SENSORS
+==================================================
+
+Create virtual sensors that simulate real-time driving and driver behavior data.
+
+Required virtual sensors:
+
+1. Driving Duration Sensor
+- Tracks continuous driving time.
+- Updates while the simulated driving session is active.
+- Sends driving duration values at fixed intervals.
+- Used to detect long continuous driving without breaks.
+
+2. Eye Blink & Eye Closure Sensor
+- Simulates blink frequency.
+- Simulates eye closure duration.
+- Detects abnormal blinking patterns.
+- Detects long eye closure events.
+
+3. Lane Deviation Sensor
+- Simulates lane position.
+- Records lane deviation events.
+- Measures frequency and severity of lane deviations.
+- Identifies repeated lane deviation behavior.
+
+4. Driver Reaction Time Sensor
+- Measures driver response time to predefined alerts/events.
+- Stores temporary reaction values before transmission.
+- Marks missing or incomplete reaction values as invalid.
+
+5. Steering Wheel Grip Sensor
+- Simulates steering wheel grip pressure.
+- Simulates grip stability.
+- Detects weak or unstable grip behavior.
+
+Each sensor must produce structured data with:
+- sensorId
+- sensorType
+- timestamp
+- value or multiple values
+- status
+- valid range information if relevant
+
+The sensors should update automatically in real time.
+Also allow manual simulation controls from the dashboard so the user can trigger normal/warning/high-risk situations for testing.
+
+==================================================
+2. VALIDATION LAYER
+==================================================
+
+Create a Data Validation Module that validates all sensor data before it reaches the AI engine.
+
+Validation requirements:
+
+1. Sensor Data Integrity Validation
+- Check if each sensor sends data in the correct format.
+- Check if sensor values are within predefined valid ranges.
+- Detect missing, null, incomplete, corrupted, or duplicated data.
+- Reject invalid messages before processing.
+
+2. Real-Time Validation
+- Validate incoming sensor streams continuously.
+- Detect delays or interruptions in communication.
+- Synchronize timestamps between virtual sensors.
+- Forward only validated data to the AI engine.
+
+3. Invalid Data Handling and Recovery
+- Detect unrealistic spikes.
+- Mark faulty data as invalid without stopping the system.
+- Attempt automatic recovery or revalidation.
+- Generate validation error events for diagnostics.
+
+4. Cross-Sensor Consistency Validation
+- Compare related sensor readings.
+- Detect contradictions between fatigue indicators.
+- Prevent false alerts caused by isolated abnormal readings.
+- Send validation results to the AI engine.
+
+5. Reliability and Availability
+- The validation module must keep working even if one sensor temporarily fails.
+- The system should continue using available valid sensors.
+- Log all validation errors.
+
+Output from this module:
+- validatedSensorData
+- validationResult
+- errorType if data is invalid
+- timestamp
+- source sensor
+
+==================================================
+3. COMMUNICATION LAYER
+==================================================
+
+Create a Communication Layer responsible for routing data between modules.
+
+Communication requirements:
+
+1. Transfer Sensor Data
+- Create communication between sensors and AI engine.
+- Define a consistent message format.
+- Send updates in fixed intervals.
+- Test real-time transfer between modules.
+
+2. Send Data to AI Engine
+- Connect all sensor modules to the AI engine.
+- Forward only validated data.
+- Detect failed or missing messages.
+- Verify all sensor data reaches the AI engine.
+
+3. Send Fatigue Alerts
+- Transfer fatigue alerts from the AI engine to the Alert Manager and Dashboard.
+- Include fatigue reason in alert messages.
+- Test alert delivery.
+
+4. Sensor-Specific Transfers
+- Transfer eye blink and eye closure data.
+- Transfer lane deviation events.
+- Synchronize driving duration data.
+- Keep duration data during communication interruptions.
+
+5. Communication Stability
+- Monitor communication response time.
+- Handle temporary interruptions.
+- Retry failed transmissions automatically.
+- Log communication failures.
+- Keep the system stable during long driving simulations.
+
+Message structure should include:
+- messageId
+- sourceModule
+- targetModule
+- timestamp
+- payload
+- status
+- retryCount if relevant
+
+==================================================
+4. AI / ANALYSIS LAYER
+==================================================
+
+Create an AI Fatigue Analysis Engine.
+This does not need to be a real machine learning model. 
+It should be an AI-style rule-based and weighted scoring engine based on the project requirements.
+
+The AI engine must analyze:
+
+1. Eye Activity Fatigue Analysis
+Input:
+- blink frequency
+- eye closure duration
+
+Risk logic:
+- Normal blinking = low risk
+- Abnormal blink frequency or slow blinking = medium risk
+- Eye closure above predefined duration = high risk
+
+2. Lane Deviation Fatigue Analysis
+Input:
+- lane position
+- lane deviation events
+
+Risk logic:
+- Stable lane keeping = low risk
+- Occasional lane deviation = medium risk
+- Repeated lane deviations = high risk
+
+3. Reaction Time Fatigue Analysis
+Input:
+- driver reaction time
+
+Risk logic:
+- Normal reaction time = low risk
+- Delayed reaction time = medium risk
+- Very slow or missing reaction = high risk
+
+4. Driving Duration Fatigue Analysis
+Input:
+- continuous driving duration
+
+Risk logic:
+- Short driving duration = low risk
+- Long continuous driving = medium risk
+- Extended driving without breaks = high risk
+
+5. Steering Grip Fatigue Analysis
+Input:
+- grip pressure
+- grip stability
+
+Risk logic:
+- Stable grip pressure = low risk
+- Grip pressure below threshold = medium risk
+- Weak or unstable grip patterns = high risk
+
+==================================================
+WEIGHTED FATIGUE SCORE
+==================================================
+
+Calculate the final fatigue score using these weights:
+
+Eye Activity Risk = 35%
+Lane Deviation Risk = 25%
+Reaction Time Risk = 20%
+Driving Duration Risk = 10%
+Steering Grip Risk = 10%
+
+Formula:
+
+Final Fatigue Score =
+Eye Activity Risk × 0.35 +
+Lane Deviation Risk × 0.25 +
+Reaction Time Risk × 0.20 +
+Driving Duration Risk × 0.10 +
+Steering Grip Risk × 0.10
+
+Normalize final score to a range of 0–100.
+
+Fatigue classification:
+
+0–39:
+- Level: Normal
+- Action: No alert
+
+40–69:
+- Level: Warning
+- Action: Warning alert activated
+
+70–100:
+- Level: High Fatigue
+- Action: High fatigue alert activated
+
+The AI engine must:
+- Store latest sensor readings.
+- Calculate individual sensor risk scores.
+- Calculate final weighted score.
+- Classify fatigue level.
+- Send fatigue level, score, and reason to Alert Manager and Dashboard.
+- Continue operating when some sensor values are missing or invalid.
+- Ignore invalid values during calculation.
+- Use configurable thresholds and weights stored separately from the main logic.
+
+Create a config file or config object for:
+- sensor thresholds
+- risk score ranges
+- fatigue score weights
+- alert cooldown time
+- critical alert rules
+
+==================================================
+5. CRITICAL TRIGGER DETECTION / RISK ALERT
+==================================================
+
+Create a Critical Trigger Detection module.
+
+This module should detect immediate dangerous situations, even before the weighted score becomes high.
+
+Required triggers:
+
+1. Long Continuous Driving Duration
+- If driving duration exceeds a warning threshold, create warning risk.
+- If it exceeds a critical threshold, create internal fatigue alert.
+
+2. Abnormal Eye Closure Behavior
+- If eye closure duration exceeds predefined limit, create alert.
+- If blink pattern is abnormal, increase fatigue risk.
+
+3. Lane Deviation Events
+- If repeated or extreme deviation is detected, create alert.
+- Stable lane behavior should not create alerts.
+
+4. Slow Driver Reaction Time
+- If reaction time exceeds critical threshold, create alert.
+- Normal reaction time should not create alert.
+
+5. Weak Steering Wheel Grip
+- If grip is weak or unstable, create alert.
+- Normal grip should not create alert.
+
+6. Prevent False Fatigue Alerts
+- Do not create alerts for one isolated abnormal reading.
+- Confirm abnormal behavior using validation rules or repeated events.
+- Only create alerts when predefined conditions are satisfied.
+
+==================================================
+6. ALERT MANAGER
+==================================================
+
+Create an Alert Manager responsible for receiving fatigue risk results and presenting warnings.
+
+Alert Manager requirements:
+
+1. Receive Fatigue Risk Alerts
+Each alert must include:
+- alertId
+- timestamp
+- riskLevel
+- fatigueScore
+- reason
+- source module
+- severity
+
+Supported risk levels:
+- low
+- medium
+- high
+- critical
+
+2. Trigger Driver Warning Alerts
+- Generate alert when fatigue risk reaches a threshold.
+- Present alert clearly to the driver.
+- High and critical alerts should appear immediately.
+- Alert remains active until acknowledged or until risk decreases.
+- Avoid duplicate alerts for the same fatigue event.
+
+3. Support Multiple Alert Types
+- Visual dashboard alerts.
+- Audio alert simulation.
+- Vibration / haptic alert simulation if possible.
+- Alert type depends on severity.
+- Critical alerts should use more than one notification method.
+
+4. Escalate Alerts Based on Severity
+- Low risk: soft dashboard notification.
+- Medium risk: stronger visual or audio warning.
+- High risk: immediate noticeable warning.
+- Critical risk: recommend stopping the vehicle or taking a break.
+
+5. Driver Alert Acknowledgement
+- Driver can acknowledge active alert from dashboard.
+- Store acknowledgement time.
+- Acknowledgement does not disable future alerts.
+- If risk remains high, alert can reappear after cooldown.
+- Send all acknowledgements to event log.
+
+6. Prevent Alert Overload
+- Group repeated alerts of same type.
+- Apply cooldown for repeated non-critical alerts.
+- Critical alerts are never blocked by cooldown.
+- Dashboard shows only the most relevant active alert.
+- Control alert frequency to reduce driver distraction.
+
+7. Log Alert Events
+- Save every alert with timestamp, severity, and reason.
+- Mark acknowledged alerts.
+- Log missed or expired alerts.
+- Store alert data in event_log.json.
+
+8. Maintain Fast Alert Response Time
+- High and critical alerts must be processed with minimal delay.
+- Alert delivery failures must be logged.
+- Alert performance should remain stable during continuous simulation.
+
+==================================================
+7. DASHBOARD LAYER
+==================================================
+
+Create a Driver Dashboard Application.
+
+Dashboard must display:
+
+1. Driving Duration
+- Show continuous driving time.
+- Update in real time.
+- Handle missing/unavailable duration data.
+
+2. Eye Status Indicators
+- Show eye activity status.
+- Classify as normal / warning / high risk.
+- Use visual indicators such as icons, labels, or colors.
+
+3. Lane Deviation Alerts
+- Show lane deviation alerts clearly.
+- Display severity based on repeated deviations.
+- Remove alert when situation is corrected.
+
+4. Reaction Time Feedback
+- Show measured reaction time.
+- Classify reaction as normal / delayed / critical.
+- Highlight delayed responses visually.
+
+5. Steering Grip Status
+- Show grip status.
+- Classify as normal / weak / unstable.
+- Trigger warning indicator for weak grip.
+
+6. Fatigue Level from AI
+- Show final fatigue score.
+- Show fatigue level: Normal / Warning / High Fatigue.
+- Show the main reason for the current fatigue state.
+- Update dynamically in real time.
+
+7. System Alerts and Notifications
+- Show active alerts prominently.
+- Support visual and audio alert simulation.
+- Make messages clear and easy to understand.
+
+8. Event History
+- Read stored events from event_log.json.
+- Display fatigue score, risk level, raw sensor data, alert messages, timestamps, and event IDs.
+- Organize data in a table or dashboard layout.
+- Add refresh/update button.
+
+9. Manual Testing Controls
+Add controls that allow the user to simulate:
+- Normal driving
+- Long driving duration
+- Abnormal eye closure
+- Repeated lane deviation
+- Slow reaction time
+- Weak steering grip
+- Sensor failure
+- Invalid data
+- Communication failure
+- High fatigue scenario
+- Reset session
+
+==================================================
+8. EVENT LOG / DATA STORAGE
+==================================================
+
+Use persistent file-based storage.
+
+Storage file:
+event_log.json
+
+Event Log requirements:
+
+1. Initialize and Manage Storage
+- Create event_log.json if it does not exist.
+- Check file on startup.
+- Load existing data into memory.
+- Handle empty or missing files safely.
+- Maintain consistent event list structure.
+
+2. Generate Event Metadata
+Each event must include:
+- unique eventId
+- timestamp
+- eventType
+- eventSource
+- eventDescription
+- sessionId
+
+3. Store Fatigue Analysis Results
+Store:
+- fatigueScore
+- riskLevel
+- fatigueLevel
+- reason
+- individual sensor risk scores
+
+4. Store Raw Sensor Data
+Store raw readings from sensors:
+- drivingDuration
+- eyeClosureDuration
+- blinkRate
+- laneDeviation
+- reactionTime
+- steeringGripPressure
+- steeringStability
+
+5. Store Alert Messages
+Store:
+- alertMessage
+- severity
+- acknowledged status
+- acknowledgement time if exists
+
+6. Dashboard Data Access
+- Dashboard must read all stored events.
+- Display them in a readable history table.
+
+7. Real-Time Logging
+- Save events within one second of detection.
+- Optimize file writing.
+- Do not overwrite previous logs unintentionally.
+
+8. Persistent and Flexible Storage
+- Data must remain available after restart.
+- Event structure should allow future expansion.
+
+==================================================
+CLASS STRUCTURE
+==================================================
+
+Create the system using clear modules/classes or separated files that match the UML structure:
+
+Recommended classes/modules:
+
+1. VirtualSensor
+Fields:
+- sensorId
+- sensorType
+- status
+
+2. SensorData
+Fields:
+- timestamp
+- drivingDuration
+- blinkRate
+- eyeClosureDuration
+- laneDeviation
+- reactionTime
+- steeringGripPressure
+- steeringStability
+- confidenceScore
+
+3. CommunicationLayer
+Fields:
+- connectionStatus
+- messageQueue
+- transmissionStatus
+
+4. DataValidationModule
+Fields:
+- validationRules
+- validationStatus
+- invalidDataCount
+- lastValidationTime
+
+5. ValidationResult
+Fields:
+- resultId
+- isValid
+- errorType
+- errorMessage
+- timestamp
+
+6. AIFatigueAnalysisEngine
+Fields:
+- fatigueScore
+- fatigueLevel
+- fatigueThreshold
+- analysisStatus
+
+7. DriverState
+Fields:
+- fatigueLevel
+- driverStatus
+- riskScore
+- reactionTime
+- isCritical
+- lastUpdated
+
+8. CriticalTriggerDetectionModule
+Fields:
+- triggerType
+- severityLevel
+- isCritical
+- detectionTime
+
+9. AlertManager
+Fields:
+- alertPriority
+- alertStatus
+- alertType
+
+10. Alert
+Fields:
+- alertId
+- message
+- severity
+- timestamp
+
+11. DriverDashboard
+Fields:
+- driverStatus
+- displayedFatigueLevel
+- activeAlerts
+
+12. EventLog
+Fields:
+- eventId
+- eventType
+- eventDescription
+- timestamp
+
+13. SystemController
+Fields:
+- systemStatus
+- activeModules
+- startupTime
+- currentSessionId
+- errorCount
+- systemMode
+
+==================================================
+UI DESIGN REQUIREMENTS
+==================================================
+
+The dashboard should be simple, clean, and clear.
+
+Include:
+- Header with system name: Drive Aware
+- Current fatigue score card
+- Current fatigue level card
+- Driving duration card
+- Eye activity status card
+- Lane deviation status card
+- Reaction time card
+- Steering grip status card
+- Active alert panel
+- Event log table
+- Manual simulation buttons
+- Reset button
+- Clear event log button if useful
+
+Visual behavior:
+- Normal state should look calm.
+- Warning state should be visually stronger.
+- High fatigue / critical state should be very noticeable.
+- Alerts must not overload the screen.
+
+==================================================
+API ENDPOINTS
+==================================================
+
+If using Node.js + Express, create these endpoints:
+
+GET /
+- Serve dashboard.
+
+GET /api/status
+- Return current driver state, sensor data, fatigue score, fatigue level, and active alerts.
+
+GET /api/events
+- Return all event log records.
+
+POST /api/simulate
+- Receive simulation scenario name.
+- Update sensor data accordingly.
+
+POST /api/acknowledge-alert
+- Acknowledge active alert.
+- Save acknowledgement to event log.
+
+POST /api/reset-session
+- Reset current simulation session.
+
+POST /api/clear-log
+- Clear event log only if the user confirms.
+
+==================================================
+SCENARIOS TO IMPLEMENT
+==================================================
+
+Create simulation scenarios:
+
+1. Normal Driving
+Expected:
+- Low risk sensor values
+- Final score between 0 and 39
+- Fatigue level: Normal
+- No alert
+
+2. Warning Fatigue
+Expected:
+- Some abnormal sensor values
+- Final score between 40 and 69
+- Fatigue level: Warning
+- Warning alert displayed
+
+3. High Fatigue
+Expected:
+- Multiple dangerous values
+- Final score between 70 and 100
+- Fatigue level: High Fatigue
+- Strong alert displayed
+
+4. Critical Eye Closure
+Expected:
+- Long eye closure
+- Immediate alert
+- Fatigue reason includes eye closure
+
+5. Repeated Lane Deviation
+Expected:
+- Multiple lane deviations
+- Alert triggered after repeated pattern
+
+6. Slow Reaction Time
+Expected:
+- Delayed reaction
+- Increased fatigue score
+- Warning or high alert depending on value
+
+7. Weak Steering Grip
+Expected:
+- Grip below threshold
+- Warning indicator displayed
+
+8. Sensor Failure
+Expected:
+- Validation detects missing data
+- System keeps running
+- Error logged
+
+9. Invalid Data
+Expected:
+- Validation rejects invalid values
+- Invalid data does not affect fatigue score
+- Error logged
+
+10. Communication Failure
+Expected:
+- Communication layer logs failure
+- Retry mechanism is used
+- System continues operating
+
+==================================================
+NON-FUNCTIONAL REQUIREMENTS
+==================================================
+
+The system must:
+- Work in real time during active simulation.
+- Avoid unnecessary processing delays.
+- Keep working during partial sensor failure.
+- Store thresholds and weights separately from core logic.
+- Save events persistently.
+- Save events within one second of detection.
+- Avoid duplicate alerts.
+- Prevent alert overload.
+- Support future expansion.
+- Be organized and easy to explain in a presentation.
+
+==================================================
+FINAL OUTPUT
+==================================================
+
+When finished, provide:
+1. Complete runnable code.
+2. Clear file structure.
+3. Instructions for running the project in Replit.
+4. Explanation of how each module matches the project hierarchy.
+5. Short testing guide with scenarios.
+6. Make sure the program actually runs without missing files.
