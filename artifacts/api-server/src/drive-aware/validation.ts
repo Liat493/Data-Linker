@@ -30,6 +30,7 @@ const FIELD_LABELS: Record<keyof typeof VALID_RANGES, string> = {
 export function validate(
   raw: RawSensorValues,
   invalidCounter: number,
+  skip?: ReadonlySet<SensorKey>,
 ): ValidationResult {
   const errors: string[] = [];
   const offlineSensors: SensorKey[] = [];
@@ -38,6 +39,12 @@ export function validate(
 
   (Object.keys(VALID_RANGES) as Array<keyof typeof VALID_RANGES>).forEach(
     (key) => {
+      // Operator-disabled sensors are excluded from validation entirely: they
+      // produce no offline/error entries and never affect the validation state.
+      if (skip?.has(key)) {
+        cleaned[key] = null;
+        return;
+      }
       const value = raw[key];
       const range = VALID_RANGES[key];
       if (value === null || value === undefined) {

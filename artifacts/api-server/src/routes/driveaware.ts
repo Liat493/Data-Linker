@@ -6,6 +6,8 @@ import {
   SimulateResponse,
   SetConditionsBody,
   SetConditionsResponse,
+  SetSensorEnabledBody,
+  SetSensorEnabledResponse,
   AcknowledgeAlertBody,
   AcknowledgeAlertResponse,
   ResetSessionResponse,
@@ -44,6 +46,20 @@ router.post("/set-conditions", (req, res): void => {
   }
   const status = controller.setConditions(parsed.data as SimConditions);
   res.json(SetConditionsResponse.parse(status));
+});
+
+router.post("/set-sensor-enabled", (req, res): void => {
+  const parsed = SetSensorEnabledBody.safeParse(req.body);
+  if (!parsed.success) {
+    req.log.warn({ errors: parsed.error.message }, "Invalid sensor toggle body");
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const status = controller.setSensorEnabled(
+    parsed.data.sensorId,
+    parsed.data.enabled,
+  );
+  res.json(SetSensorEnabledResponse.parse(status));
 });
 
 router.post("/acknowledge-alert", (req, res): void => {

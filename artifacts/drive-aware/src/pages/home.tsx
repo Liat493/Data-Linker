@@ -6,6 +6,8 @@ import {
   useResetSession,
   useClearLog,
   useSetConditions,
+  useSetSensorEnabled,
+  SensorToggleInputSensorId,
   getGetStatusQueryKey,
   getGetEventsQueryKey,
   SimConditionsDrivingDuration,
@@ -147,6 +149,35 @@ function ControlGroup<T extends string | number>({
   );
 }
 
+function ToggleSwitch({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={() => onChange(!checked)}
+      className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+        checked ? "bg-emerald-500" : "bg-muted-foreground/40"
+      }`}
+    >
+      <span
+        className={`inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform ${
+          checked ? "translate-x-3.5" : "translate-x-0.5"
+        }`}
+      />
+    </button>
+  );
+}
+
 function ConditionRow({ label, value, risk }: { label: string; value: string; risk: Risk }) {
   return (
     <div className={`flex items-center justify-between rounded-md border px-3 py-2 ${RISK_SELECTED[risk]}`}>
@@ -184,6 +215,24 @@ export default function Home() {
   const resetMut = useResetSession();
   const clearMut = useClearLog();
   const setConditionsMut = useSetConditions();
+  const setSensorEnabledMut = useSetSensorEnabled();
+
+  const disabledSensors = status?.disabledSensors ?? [];
+
+  // Toggle a single sensor ON/OFF. Each toggle is independent — only the
+  // targeted sensor changes; all other sensors keep running.
+  const toggleSensor = (sensorId: string, enabled: boolean) => {
+    setSensorEnabledMut.mutate(
+      { data: { sensorId: sensorId as SensorToggleInputSensorId, enabled } },
+      {
+        onSuccess: (response) => {
+          queryClient.setQueryData(getGetStatusQueryKey(), response);
+          queryClient.invalidateQueries({ queryKey: getGetStatusQueryKey() });
+          queryClient.invalidateQueries({ queryKey: getGetEventsQueryKey() });
+        },
+      },
+    );
+  };
 
   const applyConditions = (conditions: SimConditions, toastMsg?: string) => {
     setConditionsMut.mutate({ data: conditions }, {
@@ -328,8 +377,9 @@ export default function Home() {
         {/* SENSOR GRID */}
         <div className="col-span-1 lg:col-span-2 grid grid-cols-2 md:grid-cols-3 gap-4">
           {status?.sensorStatuses?.map((sensor) => {
-            const isAlert = sensor.status === "high" || sensor.status === "offline";
-            const isWarn = sensor.status === "warning";
+            const isDisabled = disabledSensors.includes(sensor.sensorId);
+            const isAlert = !isDisabled && (sensor.status === "high" || sensor.status === "offline");
+            const isWarn = !isDisabled && sensor.status === "warning";
             const riskKeyBySensorId: Record<string, keyof typeof status.fatigue.sensorRisks> = {
               "driving-duration": "drivingDuration",
               "eye-activity": "eyeActivity",
@@ -339,24 +389,39 @@ export default function Home() {
             };
             const riskKey = riskKeyBySensorId[sensor.sensorId];
             const riskValue = riskKey ? status?.fatigue?.sensorRisks?.[riskKey] ?? 0 : 0;
-            
+
             return (
-              <Card key={sensor.sensorId} className={`flex flex-col border ${
+              <Card key={sensor.sensorId} className={`flex flex-col border transition-opacity ${
+                isDisabled ? 'border-border bg-muted/30 opacity-50' :
                 isAlert ? 'border-destructive/50 bg-destructive/5' :
                 isWarn ? 'border-orange-500/50 bg-orange-500/5' :
                 'border-border'
               }`}>
                 <CardHeader className="pb-2">
-                  <div className="flex justify-between items-start">
+                  <div className="flex justify-between items-start gap-2">
                     <CardTitle className="text-sm text-muted-foreground font-mono uppercase">{sensor.label}</CardTitle>
-                    <div className={`w-2 h-2 rounded-full ${isAlert ? 'bg-destructive' : isWarn ? 'bg-orange-500' : 'bg-emerald-500'}`} />
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className={`w-2 h-2 rounded-full ${
+                        isDisabled ? 'bg-muted-foreground/40' :
+                        isAlert ? 'bg-destructive' : isWarn ? 'bg-orange-500' : 'bg-emerald-500'
+                      }`} />
+                      <ToggleSwitch
+                        checked={!isDisabled}
+                        onChange={(on) => toggleSensor(sensor.sensorId, on)}
+                        label={`${sensor.label} power`}
+                      />
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent className="flex-1 flex flex-col justify-end">
                   <div className="text-2xl font-mono font-bold">{sensor.display}</div>
                   <div className="flex justify-between items-center mt-2">
-                    <span className="text-xs uppercase text-muted-foreground">{sensor.classification}</span>
-                    <span className="text-xs font-mono opacity-50">RISK: {Math.round(riskValue)}</span>
+                    <span className="text-xs uppercase text-muted-foreground">
+                      {isDisabled ? "Disabled" : sensor.classification}
+                    </span>
+                    <span className="text-xs font-mono opacity-50">
+                      {isDisabled ? "OFFLINE" : `RISK: ${Math.round(riskValue)}`}
+                    </span>
                   </div>
                 </CardContent>
               </Card>

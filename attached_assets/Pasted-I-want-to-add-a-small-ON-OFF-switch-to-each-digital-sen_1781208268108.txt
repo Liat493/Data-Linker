@@ -1,0 +1,56 @@
+I want to add a small ON/OFF switch to each digital sensor card in the system.
+
+Important:
+Do not change the current architecture.
+Do not change the existing UI design except for adding the switch.
+Do not change the current sensor values, risk calculations, layout, colors, cards, buttons, or simulation logic unless it is directly required for the ON/OFF switch.
+Keep the existing system exactly as it is.
+
+Required change:
+On the top-right corner of every sensor card, add an ON/OFF switch that controls only that specific sensor.
+
+The sensors are:
+- Driving Duration
+- Eye Activity
+- Lane Deviation
+- Reaction Time
+- Steering Grip
+
+Behavior:
+1. When the switch is ON:
+   - The sensor works normally.
+   - The sensor shows its current data exactly like before.
+   - The sensor data is included in the summary / final data analysis / risk calculation exactly like before.
+
+2. When the switch is OFF:
+   - Only this specific sensor is disabled.
+   - The other sensors must continue working normally.
+   - The disabled sensor must not send or contribute any data to the summary, final analysis, average risk, total risk, recommendations, alerts, or any other calculated result.
+   - The card should visually show that the sensor is OFF, for example:
+     - slightly dimmed card
+     - status text changed to “OFFLINE” or “DISABLED”
+     - value can remain visible but should clearly not be active
+   - Do not delete the card from the screen.
+
+3. Independence requirement:
+   - Each sensor must work independently.
+   - Turning off Eye Activity, for example, must not affect Driving Duration, Lane Deviation, Reaction Time, or Steering Grip.
+   - This is meant to demonstrate that the active sensors are not dependent on each other.
+
+4. When the switch is turned back ON:
+   - The sensor returns to normal immediately.
+   - Its data is again included in the summary and risk calculation.
+   - The original display, value behavior, status, and risk behavior return exactly as before.
+
+Implementation requirements:
+- Add a boolean active/enabled state for each sensor.
+- Before sending sensor data to the summary or risk calculation, filter out every sensor where enabled === false.
+- Do not use disabled sensor data in any final calculation.
+- Make sure the UI updates immediately when the switch changes.
+- Keep the change simple and local to the sensor cards and the data aggregation logic.
+- Do not rebuild the project.
+- Do not rename existing components unless absolutely necessary.
+- Do not remove or rewrite unrelated code.
+
+Goal:
+The purpose of this change is to demonstrate that each digital sensor can be turned on or off independently, and that disabled sensors do not affect the final system summary while the remaining active sensors continue working normally.

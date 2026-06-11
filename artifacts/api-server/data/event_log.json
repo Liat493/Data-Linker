@@ -1,117 +1,1148 @@
 [
   {
-    "eventId": "evt_mq3t29lp_qgqg0m",
-    "timestamp": "2026-06-07T13:16:03.997Z",
-    "sessionId": "session_mq3t0yjl_tj0dr6",
+    "eventId": "evt_mq9y1rgs_ukyc4j",
+    "timestamp": "2026-06-11T20:22:15.628Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
     "eventType": "heartbeat",
     "eventSource": "system",
-    "eventDescription": "Routine snapshot — Normal (7.5)",
-    "fatigueScore": 7.5,
+    "eventDescription": "Routine snapshot — Normal (8.7)",
+    "fatigueScore": 8.7,
     "fatigueLevel": "Normal",
     "reason": "All monitored signals within safe limits.",
     "sensorRisks": {
       "eyeActivity": 8.3,
       "laneDeviation": 0,
-      "reactionTime": 9,
-      "drivingDuration": 26.8,
-      "steeringGrip": 1.3
+      "reactionTime": 10.1,
+      "drivingDuration": 36.3,
+      "steeringGrip": 1.4
     },
     "sensorData": {
-      "timestamp": "2026-06-07T13:16:03.997Z",
-      "drivingDuration": 92,
-      "blinkRate": 15.3,
+      "timestamp": "2026-06-11T20:22:15.628Z",
+      "drivingDuration": 124,
+      "blinkRate": 15.1,
       "eyeClosureDuration": 0.3,
       "laneDeviation": 0,
-      "reactionTime": 564.4,
-      "steeringGripPressure": 93.5,
-      "steeringStability": 95.6,
+      "reactionTime": 583,
+      "steeringGripPressure": 92.8,
+      "steeringStability": 94.1,
       "confidenceScore": 100
     }
   },
   {
-    "eventId": "evt_mq3t1y0r_38jipv",
-    "timestamp": "2026-06-07T13:15:48.987Z",
-    "sessionId": "session_mq3t0yjl_tj0dr6",
-    "eventType": "heartbeat",
-    "eventSource": "system",
-    "eventDescription": "Routine snapshot — Normal (5.4)",
-    "fatigueScore": 5.4,
+    "eventId": "evt_mq9y1odi_ei3e7q",
+    "timestamp": "2026-06-11T20:22:11.622Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
+    "eventType": "alert",
+    "eventSource": "trigger:driving-duration",
+    "eventDescription": "Fatigue warning — Extended driving 120 min — consider a break",
+    "alertMessage": "Fatigue warning — Extended driving 120 min — consider a break",
+    "severity": "medium",
+    "acknowledged": false,
+    "acknowledgedAt": null,
+    "fatigueScore": 6.8,
     "fatigueLevel": "Normal",
-    "reason": "All monitored signals within safe limits.",
+    "riskLevel": "medium",
+    "reason": "Extended driving 120 min — consider a break",
     "sensorRisks": {
-      "eyeActivity": 3.5,
+      "eyeActivity": 3.9,
       "laneDeviation": 0,
       "reactionTime": 8.7,
-      "drivingDuration": 22.5,
+      "drivingDuration": 35,
       "steeringGrip": 1.8
     },
     "sensorData": {
-      "timestamp": "2026-06-07T13:15:48.987Z",
-      "drivingDuration": 77,
-      "blinkRate": 16.7,
-      "eyeClosureDuration": 0.1,
+      "timestamp": "2026-06-11T20:22:11.622Z",
+      "drivingDuration": 120,
+      "blinkRate": 16.3,
+      "eyeClosureDuration": 0.2,
       "laneDeviation": 0,
-      "reactionTime": 558.3,
-      "steeringGripPressure": 91,
-      "steeringStability": 95.4,
+      "reactionTime": 558.8,
+      "steeringGripPressure": 91.1,
+      "steeringStability": 94.1,
       "confidenceScore": 100
     }
   },
   {
-    "eventId": "evt_mq3t1mfx_5fjnx3",
-    "timestamp": "2026-06-07T13:15:33.981Z",
-    "sessionId": "session_mq3t0yjl_tj0dr6",
+    "eventId": "evt_mq9y1fvm_03w43x",
+    "timestamp": "2026-06-11T20:22:00.610Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
     "eventType": "heartbeat",
     "eventSource": "system",
-    "eventDescription": "Routine snapshot — Normal (5.7)",
-    "fatigueScore": 5.7,
+    "eventDescription": "Routine snapshot — Normal (6.5)",
+    "fatigueScore": 6.5,
     "fatigueLevel": "Normal",
     "reason": "All monitored signals within safe limits.",
     "sensorRisks": {
-      "eyeActivity": 4.1,
+      "eyeActivity": 3.6,
       "laneDeviation": 0,
-      "reactionTime": 11.6,
-      "drivingDuration": 18.1,
+      "reactionTime": 9.7,
+      "drivingDuration": 31.8,
+      "steeringGrip": 1.6
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:22:00.610Z",
+      "drivingDuration": 109,
+      "blinkRate": 16.6,
+      "eyeClosureDuration": 0.1,
+      "laneDeviation": 0,
+      "reactionTime": 576.8,
+      "steeringGripPressure": 91.9,
+      "steeringStability": 94.3,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9y14ah_h0df4m",
+    "timestamp": "2026-06-11T20:21:45.593Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6.4)",
+    "fatigueScore": 6.4,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 3.7,
+      "laneDeviation": 0,
+      "reactionTime": 11,
+      "drivingDuration": 27.4,
+      "steeringGrip": 1.4
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:21:45.593Z",
+      "drivingDuration": 94,
+      "blinkRate": 16.5,
+      "eyeClosureDuration": 0.1,
+      "laneDeviation": 0,
+      "reactionTime": 600.7,
+      "steeringGripPressure": 93.1,
+      "steeringStability": 96.9,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9y0spc_89ddrq",
+    "timestamp": "2026-06-11T20:21:30.576Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (5.5)",
+    "fatigueScore": 5.5,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 3.2,
+      "laneDeviation": 0,
+      "reactionTime": 9.5,
+      "drivingDuration": 23,
+      "steeringGrip": 1.4
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:21:30.576Z",
+      "drivingDuration": 79,
+      "blinkRate": 17,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 572,
+      "steeringGripPressure": 93.2,
+      "steeringStability": 97.8,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9y0isz_f7bj90",
+    "timestamp": "2026-06-11T20:21:17.747Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
+    "eventType": "sensor_toggle",
+    "eventSource": "operator",
+    "eventDescription": "Sensor \"eye-activity\" turned ON"
+  },
+  {
+    "eventId": "evt_mq9y0h46_86dygs",
+    "timestamp": "2026-06-11T20:21:15.558Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6.1)",
+    "fatigueScore": 6.1,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 0,
+      "laneDeviation": 0,
+      "reactionTime": 9.5,
+      "drivingDuration": 18.4,
+      "steeringGrip": 2
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:21:15.558Z",
+      "drivingDuration": 63,
+      "blinkRate": null,
+      "eyeClosureDuration": null,
+      "laneDeviation": 0,
+      "reactionTime": 573.5,
+      "steeringGripPressure": 90.1,
+      "steeringStability": 97,
+      "confidenceScore": 71.4
+    }
+  },
+  {
+    "eventId": "evt_mq9y05j0_gj23e0",
+    "timestamp": "2026-06-11T20:21:00.540Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (5.8)",
+    "fatigueScore": 5.8,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 0,
+      "laneDeviation": 0,
+      "reactionTime": 11.2,
+      "drivingDuration": 14,
+      "steeringGrip": 1.2
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:21:00.540Z",
+      "drivingDuration": 48,
+      "blinkRate": null,
+      "eyeClosureDuration": null,
+      "laneDeviation": 0,
+      "reactionTime": 603.2,
+      "steeringGripPressure": 93.8,
+      "steeringStability": 94.1,
+      "confidenceScore": 71.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xzu8n_2ztaf4",
+    "timestamp": "2026-06-11T20:20:45.911Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
+    "eventType": "sensor_toggle",
+    "eventSource": "operator",
+    "eventDescription": "Sensor \"eye-activity\" turned OFF"
+  },
+  {
+    "eventId": "evt_mq9xztf8_4bycp4",
+    "timestamp": "2026-06-11T20:20:44.852Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (4.9)",
+    "fatigueScore": 4.9,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5.1,
+      "laneDeviation": 0,
+      "reactionTime": 10.6,
+      "drivingDuration": 9,
+      "steeringGrip": 1.4
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:20:44.852Z",
+      "drivingDuration": 31,
+      "blinkRate": 15.2,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 593.2,
+      "steeringGripPressure": 93,
+      "steeringStability": 92.6,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xztf8_hqvylf",
+    "timestamp": "2026-06-11T20:20:44.852Z",
+    "sessionId": "session_mq9xztf8_ebvl7m",
+    "eventType": "session_reset",
+    "eventSource": "operator",
+    "eventDescription": "Session reset — new session session_mq9xztf8_ebvl7m"
+  },
+  {
+    "eventId": "evt_mq9xzm7w_5c9w2t",
+    "timestamp": "2026-06-11T20:20:35.516Z",
+    "sessionId": "session_mq9xyypc_a67hzi",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (7.2)",
+    "fatigueScore": 7.2,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5.5,
+      "laneDeviation": 0,
+      "reactionTime": 0,
+      "drivingDuration": 18.7,
+      "steeringGrip": 1.6
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:20:35.516Z",
+      "drivingDuration": 64,
+      "blinkRate": 14.8,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": null,
+      "reactionTime": null,
+      "steeringGripPressure": 91.9,
+      "steeringStability": 93.5,
+      "confidenceScore": 69.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xzamn_8q1c8q",
+    "timestamp": "2026-06-11T20:20:20.495Z",
+    "sessionId": "session_mq9xyypc_a67hzi",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6.1)",
+    "fatigueScore": 6.1,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 4.9,
+      "laneDeviation": 0,
+      "reactionTime": 0,
+      "drivingDuration": 14.3,
+      "steeringGrip": 2
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:20:20.495Z",
+      "drivingDuration": 49,
+      "blinkRate": 15.4,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": null,
+      "reactionTime": null,
+      "steeringGripPressure": 90.1,
+      "steeringStability": 92.5,
+      "confidenceScore": 69.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xz0gk_nqlk2a",
+    "timestamp": "2026-06-11T20:20:07.316Z",
+    "sessionId": "session_mq9xyypc_a67hzi",
+    "eventType": "validation_error",
+    "eventSource": "validation",
+    "eventDescription": "lane deviation reading -5 out of range [0, 20] — rejected"
+  },
+  {
+    "eventId": "evt_mq9xz0gk_v71wa6",
+    "timestamp": "2026-06-11T20:20:07.316Z",
+    "sessionId": "session_mq9xyypc_a67hzi",
+    "eventType": "sensor_toggle",
+    "eventSource": "operator",
+    "eventDescription": "Sensor \"reaction-time\" turned OFF"
+  },
+  {
+    "eventId": "evt_mq9xyyqj_lfzzq9",
+    "timestamp": "2026-06-11T20:20:05.083Z",
+    "sessionId": "session_mq9xyypc_a67hzi",
+    "eventType": "validation_error",
+    "eventSource": "validation",
+    "eventDescription": "lane deviation reading -5 out of range [0, 20] — rejected; reaction time reading 99999 out of range [100, 5000] — rejected"
+  },
+  {
+    "eventId": "evt_mq9xyyqj_lrvs3f",
+    "timestamp": "2026-06-11T20:20:05.083Z",
+    "sessionId": "session_mq9xyypc_a67hzi",
+    "eventType": "condition_change",
+    "eventSource": "operator",
+    "eventDescription": "Conditions updated — duration=normal, eye=normal, lane=0, reaction=normal, grip=strong, flags=[invalid-data]"
+  },
+  {
+    "eventId": "evt_mq9xyypc_qwflqt",
+    "timestamp": "2026-06-11T20:20:05.040Z",
+    "sessionId": "session_mq9xyypc_a67hzi",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (4.5)",
+    "fatigueScore": 4.5,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 3.4,
+      "laneDeviation": 0,
+      "reactionTime": 10.9,
+      "drivingDuration": 9,
+      "steeringGrip": 2.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:20:05.040Z",
+      "drivingDuration": 31,
+      "blinkRate": 16.8,
+      "eyeClosureDuration": 0.1,
+      "laneDeviation": 0,
+      "reactionTime": 598.9,
+      "steeringGripPressure": 89.3,
+      "steeringStability": 95,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xyypc_gysbo0",
+    "timestamp": "2026-06-11T20:20:05.040Z",
+    "sessionId": "session_mq9xyypc_a67hzi",
+    "eventType": "session_reset",
+    "eventSource": "operator",
+    "eventDescription": "Session reset — new session session_mq9xyypc_a67hzi"
+  },
+  {
+    "eventId": "evt_mq9xyxi3_1s2g9k",
+    "timestamp": "2026-06-11T20:20:03.483Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (9.1)",
+    "fatigueScore": 9.1,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 0,
+      "laneDeviation": 0,
+      "reactionTime": 10.9,
+      "drivingDuration": 36,
+      "steeringGrip": 1.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:20:03.483Z",
+      "drivingDuration": 123,
+      "blinkRate": null,
+      "eyeClosureDuration": null,
+      "laneDeviation": 0,
+      "reactionTime": 598.2,
+      "steeringGripPressure": 94.3,
+      "steeringStability": 97.9,
+      "confidenceScore": 71.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xyv6n_hwxdwt",
+    "timestamp": "2026-06-11T20:20:00.479Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "alert",
+    "eventSource": "trigger:driving-duration",
+    "eventDescription": "Fatigue warning — Extended driving 120 min — consider a break",
+    "alertMessage": "Fatigue warning — Extended driving 120 min — consider a break",
+    "severity": "medium",
+    "acknowledged": false,
+    "acknowledgedAt": null,
+    "fatigueScore": 8.9,
+    "fatigueLevel": "Normal",
+    "riskLevel": "medium",
+    "reason": "Extended driving 120 min — consider a break",
+    "sensorRisks": {
+      "eyeActivity": 0,
+      "laneDeviation": 0,
+      "reactionTime": 10.5,
+      "drivingDuration": 35,
+      "steeringGrip": 1.8
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:20:00.479Z",
+      "drivingDuration": 120,
+      "blinkRate": null,
+      "eyeClosureDuration": null,
+      "laneDeviation": 0,
+      "reactionTime": 591.1,
+      "steeringGripPressure": 91.1,
+      "steeringStability": 95.3,
+      "confidenceScore": 71.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xylwz_tkb0zn",
+    "timestamp": "2026-06-11T20:19:48.467Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (7.9)",
+    "fatigueScore": 7.9,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 0,
+      "laneDeviation": 0,
+      "reactionTime": 9.4,
+      "drivingDuration": 31.5,
+      "steeringGrip": 1.3
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:19:48.467Z",
+      "drivingDuration": 108,
+      "blinkRate": null,
+      "eyeClosureDuration": null,
+      "laneDeviation": 0,
+      "reactionTime": 571.4,
+      "steeringGripPressure": 93.7,
+      "steeringStability": 93.7,
+      "confidenceScore": 71.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xyabw_e70x3u",
+    "timestamp": "2026-06-11T20:19:33.452Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (7.6)",
+    "fatigueScore": 7.6,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 0,
+      "laneDeviation": 0,
+      "reactionTime": 10.1,
+      "drivingDuration": 27.1,
+      "steeringGrip": 2.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:19:33.452Z",
+      "drivingDuration": 93,
+      "blinkRate": null,
+      "eyeClosureDuration": null,
+      "laneDeviation": 0,
+      "reactionTime": 583,
+      "steeringGripPressure": 89.4,
+      "steeringStability": 97,
+      "confidenceScore": 71.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xxyqr_83n31c",
+    "timestamp": "2026-06-11T20:19:18.435Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6.8)",
+    "fatigueScore": 6.8,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 0,
+      "laneDeviation": 0,
+      "reactionTime": 9.9,
+      "drivingDuration": 22.8,
       "steeringGrip": 1.7
     },
     "sensorData": {
-      "timestamp": "2026-06-07T13:15:33.981Z",
-      "drivingDuration": 62,
-      "blinkRate": 16.1,
+      "timestamp": "2026-06-11T20:19:18.435Z",
+      "drivingDuration": 78,
+      "blinkRate": null,
+      "eyeClosureDuration": null,
+      "laneDeviation": 0,
+      "reactionTime": 579.1,
+      "steeringGripPressure": 91.4,
+      "steeringStability": 97.7,
+      "confidenceScore": 71.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xxn5j_8ys7rb",
+    "timestamp": "2026-06-11T20:19:03.415Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6.1)",
+    "fatigueScore": 6.1,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 0,
+      "laneDeviation": 0,
+      "reactionTime": 9.9,
+      "drivingDuration": 18.4,
+      "steeringGrip": 1.6
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:19:03.415Z",
+      "drivingDuration": 63,
+      "blinkRate": null,
+      "eyeClosureDuration": null,
+      "laneDeviation": 0,
+      "reactionTime": 579.3,
+      "steeringGripPressure": 92.1,
+      "steeringStability": 92.5,
+      "confidenceScore": 71.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xxbkg_lx0rrf",
+    "timestamp": "2026-06-11T20:18:48.400Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (5.6)",
+    "fatigueScore": 5.6,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 0,
+      "laneDeviation": 0,
+      "reactionTime": 10.4,
+      "drivingDuration": 14,
+      "steeringGrip": 1.8
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:18:48.400Z",
+      "drivingDuration": 48,
+      "blinkRate": null,
+      "eyeClosureDuration": null,
+      "laneDeviation": 0,
+      "reactionTime": 588.3,
+      "steeringGripPressure": 91.1,
+      "steeringStability": 97.3,
+      "confidenceScore": 71.4
+    }
+  },
+  {
+    "eventId": "evt_mq9xx1jo_p09vt4",
+    "timestamp": "2026-06-11T20:18:35.412Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "sensor_toggle",
+    "eventSource": "operator",
+    "eventDescription": "Sensor \"eye-activity\" turned OFF"
+  },
+  {
+    "eventId": "evt_mq9xwzwu_qisjgt",
+    "timestamp": "2026-06-11T20:18:33.294Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (5.1)",
+    "fatigueScore": 5.1,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5.4,
+      "laneDeviation": 0,
+      "reactionTime": 10.8,
+      "drivingDuration": 9,
+      "steeringGrip": 1.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:18:33.294Z",
+      "drivingDuration": 31,
+      "blinkRate": 14.9,
+      "eyeClosureDuration": 0.1,
+      "laneDeviation": 0,
+      "reactionTime": 595.6,
+      "steeringGripPressure": 94.7,
+      "steeringStability": 93.9,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xwzwu_2u7wkh",
+    "timestamp": "2026-06-11T20:18:33.294Z",
+    "sessionId": "session_mq9xwzwu_ahxm8e",
+    "eventType": "session_reset",
+    "eventSource": "operator",
+    "eventDescription": "Session reset — new session session_mq9xwzwu_ahxm8e"
+  },
+  {
+    "eventId": "evt_mq9xwxnv_p4jpin",
+    "timestamp": "2026-06-11T20:18:30.379Z",
+    "sessionId": "session_mq9xvnar_hcm19c",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (7.8)",
+    "fatigueScore": 7.8,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 8.3,
+      "laneDeviation": 0,
+      "reactionTime": 10.5,
+      "drivingDuration": 26.5,
+      "steeringGrip": 1.5
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:18:30.379Z",
+      "drivingDuration": 91,
+      "blinkRate": 16.8,
+      "eyeClosureDuration": 0.3,
+      "laneDeviation": 0,
+      "reactionTime": 590.9,
+      "steeringGripPressure": 92.4,
+      "steeringStability": 96.2,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xwm2p_potxnw",
+    "timestamp": "2026-06-11T20:18:15.361Z",
+    "sessionId": "session_mq9xvnar_hcm19c",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6.4)",
+    "fatigueScore": 6.4,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5.1,
+      "laneDeviation": 0,
+      "reactionTime": 10.9,
+      "drivingDuration": 22.2,
+      "steeringGrip": 2.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:18:15.361Z",
+      "drivingDuration": 76,
+      "blinkRate": 15.2,
       "eyeClosureDuration": 0.2,
       "laneDeviation": 0,
-      "reactionTime": 610.5,
-      "steeringGripPressure": 91.7,
+      "reactionTime": 598.3,
+      "steeringGripPressure": 89.7,
+      "steeringStability": 95.9,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xwahh_cke8up",
+    "timestamp": "2026-06-11T20:18:00.341Z",
+    "sessionId": "session_mq9xvnar_hcm19c",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6)",
+    "fatigueScore": 6,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5.2,
+      "laneDeviation": 0,
+      "reactionTime": 11.6,
+      "drivingDuration": 17.8,
+      "steeringGrip": 1.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:18:00.341Z",
+      "drivingDuration": 61,
+      "blinkRate": 15.1,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 611.2,
+      "steeringGripPressure": 94.4,
+      "steeringStability": 94.3,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xvywd_20cssd",
+    "timestamp": "2026-06-11T20:17:45.325Z",
+    "sessionId": "session_mq9xvnar_hcm19c",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (4.5)",
+    "fatigueScore": 4.5,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 3.8,
+      "laneDeviation": 0,
+      "reactionTime": 8.4,
+      "drivingDuration": 13.4,
+      "steeringGrip": 1.9
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:17:45.325Z",
+      "drivingDuration": 46,
+      "blinkRate": 16.4,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 553,
+      "steeringGripPressure": 90.6,
+      "steeringStability": 93.9,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xvnb7_v522iu",
+    "timestamp": "2026-06-11T20:17:30.307Z",
+    "sessionId": "session_mq9xvnar_hcm19c",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (5)",
+    "fatigueScore": 5,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5,
+      "laneDeviation": 0,
+      "reactionTime": 10.8,
+      "drivingDuration": 9,
+      "steeringGrip": 1.9
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:17:30.306Z",
+      "drivingDuration": 31,
+      "blinkRate": 15.3,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 596.4,
+      "steeringGripPressure": 90.3,
+      "steeringStability": 96.9,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xvnb5_kfv9db",
+    "timestamp": "2026-06-11T20:17:30.305Z",
+    "sessionId": "session_mq9xvnar_hcm19c",
+    "eventType": "session_start",
+    "eventSource": "system",
+    "eventDescription": "Drive Aware monitoring session started (session_mq9xvnar_hcm19c)"
+  },
+  {
+    "eventId": "evt_mq9xvbub_13fmmy",
+    "timestamp": "2026-06-11T20:17:15.443Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (9.5)",
+    "fatigueScore": 9.5,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 3.2,
+      "laneDeviation": 0,
+      "reactionTime": 11.1,
+      "drivingDuration": 60.7,
+      "steeringGrip": 1.3
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:17:15.443Z",
+      "drivingDuration": 197,
+      "blinkRate": 17,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 601.6,
+      "steeringGripPressure": 93.3,
+      "steeringStability": 93.7,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xv095_a538ke",
+    "timestamp": "2026-06-11T20:17:00.425Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (9)",
+    "fatigueScore": 9,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5,
+      "laneDeviation": 0,
+      "reactionTime": 8,
+      "drivingDuration": 55.7,
+      "steeringGrip": 1.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:17:00.425Z",
+      "drivingDuration": 182,
+      "blinkRate": 15.3,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 546.1,
+      "steeringGripPressure": 94.7,
       "steeringStability": 93.5,
       "confidenceScore": 100
     }
   },
   {
-    "eventId": "evt_mq3t1av2_0rkso0",
-    "timestamp": "2026-06-07T13:15:18.974Z",
-    "sessionId": "session_mq3t0yjl_tj0dr6",
+    "eventId": "evt_mq9xuonx_ej4x80",
+    "timestamp": "2026-06-11T20:16:45.405Z",
+    "sessionId": "session_mq9xrrml_prk91z",
     "eventType": "heartbeat",
     "eventSource": "system",
-    "eventDescription": "Routine snapshot — Normal (6.6)",
-    "fatigueScore": 6.6,
+    "eventDescription": "Routine snapshot — Normal (8.1)",
+    "fatigueScore": 8.1,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 3,
+      "laneDeviation": 0,
+      "reactionTime": 9.1,
+      "drivingDuration": 50.7,
+      "steeringGrip": 1.4
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:16:45.405Z",
+      "drivingDuration": 167,
+      "blinkRate": 17.2,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 565.5,
+      "steeringGripPressure": 92.9,
+      "steeringStability": 95,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xud2s_vq2t3q",
+    "timestamp": "2026-06-11T20:16:30.388Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (8.6)",
+    "fatigueScore": 8.6,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5.1,
+      "laneDeviation": 0,
+      "reactionTime": 10.8,
+      "drivingDuration": 45.7,
+      "steeringGrip": 1.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:16:30.388Z",
+      "drivingDuration": 152,
+      "blinkRate": 15.2,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 597,
+      "steeringGripPressure": 94.5,
+      "steeringStability": 94.6,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xu1hk_vn923p",
+    "timestamp": "2026-06-11T20:16:15.368Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (8.2)",
+    "fatigueScore": 8.2,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5,
+      "laneDeviation": 0,
+      "reactionTime": 10.7,
+      "drivingDuration": 40.7,
+      "steeringGrip": 1.9
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:16:15.368Z",
+      "drivingDuration": 137,
+      "blinkRate": 15.3,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 594.5,
+      "steeringGripPressure": 90.5,
+      "steeringStability": 95,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xtpwg_pt2j57",
+    "timestamp": "2026-06-11T20:16:00.352Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (9)",
+    "fatigueScore": 9,
     "fatigueLevel": "Normal",
     "reason": "All monitored signals within safe limits.",
     "sensorRisks": {
       "eyeActivity": 8.3,
       "laneDeviation": 0,
-      "reactionTime": 11.2,
-      "drivingDuration": 13.7,
-      "steeringGrip": 1.3
+      "reactionTime": 11.8,
+      "drivingDuration": 35.7,
+      "steeringGrip": 1.2
     },
     "sensorData": {
-      "timestamp": "2026-06-07T13:15:18.974Z",
-      "drivingDuration": 47,
-      "blinkRate": 15.2,
+      "timestamp": "2026-06-11T20:16:00.352Z",
+      "drivingDuration": 122,
+      "blinkRate": 15.8,
       "eyeClosureDuration": 0.3,
       "laneDeviation": 0,
-      "reactionTime": 604.4,
-      "steeringGripPressure": 93.7,
-      "steeringStability": 92.2,
+      "reactionTime": 614.9,
+      "steeringGripPressure": 94,
+      "steeringStability": 92.7,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xtoct_2mvdme",
+    "timestamp": "2026-06-11T20:15:58.349Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "alert",
+    "eventSource": "trigger:driving-duration",
+    "eventDescription": "Fatigue warning — Extended driving 120 min — consider a break",
+    "alertMessage": "Fatigue warning — Extended driving 120 min — consider a break",
+    "severity": "medium",
+    "acknowledged": false,
+    "acknowledgedAt": null,
+    "fatigueScore": 7.1,
+    "fatigueLevel": "Normal",
+    "riskLevel": "medium",
+    "reason": "Extended driving 120 min — consider a break",
+    "sensorRisks": {
+      "eyeActivity": 3.4,
+      "laneDeviation": 0,
+      "reactionTime": 11.3,
+      "drivingDuration": 35,
+      "steeringGrip": 1.2
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:15:58.349Z",
+      "drivingDuration": 120,
+      "blinkRate": 16.8,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 605.1,
+      "steeringGripPressure": 93.8,
+      "steeringStability": 95.9,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xtebb_g0gj65",
+    "timestamp": "2026-06-11T20:15:45.335Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6.1)",
+    "fatigueScore": 6.1,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 3,
+      "laneDeviation": 0,
+      "reactionTime": 8.5,
+      "drivingDuration": 31.2,
+      "steeringGrip": 2
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:15:45.335Z",
+      "drivingDuration": 107,
+      "blinkRate": 17.2,
+      "eyeClosureDuration": 0.1,
+      "laneDeviation": 0,
+      "reactionTime": 553.9,
+      "steeringGripPressure": 90.2,
+      "steeringStability": 97.8,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xt2q2_fosnh5",
+    "timestamp": "2026-06-11T20:15:30.314Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6.8)",
+    "fatigueScore": 6.8,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5.4,
+      "laneDeviation": 0,
+      "reactionTime": 10.3,
+      "drivingDuration": 26.8,
+      "steeringGrip": 2.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:15:30.314Z",
+      "drivingDuration": 92,
+      "blinkRate": 14.9,
+      "eyeClosureDuration": 0.1,
+      "laneDeviation": 0,
+      "reactionTime": 586.5,
+      "steeringGripPressure": 89.3,
+      "steeringStability": 92.6,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xsr4v_f0uphx",
+    "timestamp": "2026-06-11T20:15:15.295Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (6.2)",
+    "fatigueScore": 6.2,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5.1,
+      "laneDeviation": 0,
+      "reactionTime": 10,
+      "drivingDuration": 22.5,
+      "steeringGrip": 2
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:15:15.295Z",
+      "drivingDuration": 77,
+      "blinkRate": 15.2,
+      "eyeClosureDuration": 0.1,
+      "laneDeviation": 0,
+      "reactionTime": 582.7,
+      "steeringGripPressure": 89.9,
+      "steeringStability": 97.1,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xsfjq_i2echs",
+    "timestamp": "2026-06-11T20:15:00.278Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (5.8)",
+    "fatigueScore": 5.8,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 4.9,
+      "laneDeviation": 0,
+      "reactionTime": 10.2,
+      "drivingDuration": 18.1,
+      "steeringGrip": 2.1
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:15:00.278Z",
+      "drivingDuration": 62,
+      "blinkRate": 15.4,
+      "eyeClosureDuration": 0.1,
+      "laneDeviation": 0,
+      "reactionTime": 584.7,
+      "steeringGripPressure": 89.6,
+      "steeringStability": 94.5,
+      "confidenceScore": 100
+    }
+  },
+  {
+    "eventId": "evt_mq9xs3yk_8mzzjp",
+    "timestamp": "2026-06-11T20:14:45.260Z",
+    "sessionId": "session_mq9xrrml_prk91z",
+    "eventType": "heartbeat",
+    "eventSource": "system",
+    "eventDescription": "Routine snapshot — Normal (5.3)",
+    "fatigueScore": 5.3,
+    "fatigueLevel": "Normal",
+    "reason": "All monitored signals within safe limits.",
+    "sensorRisks": {
+      "eyeActivity": 5.4,
+      "laneDeviation": 0,
+      "reactionTime": 9.4,
+      "drivingDuration": 13.7,
+      "steeringGrip": 1.5
+    },
+    "sensorData": {
+      "timestamp": "2026-06-11T20:14:45.260Z",
+      "drivingDuration": 47,
+      "blinkRate": 14.9,
+      "eyeClosureDuration": 0.2,
+      "laneDeviation": 0,
+      "reactionTime": 571.6,
+      "steeringGripPressure": 92.7,
+      "steeringStability": 94.3,
       "confidenceScore": 100
     }
   }

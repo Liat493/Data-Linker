@@ -25,6 +25,7 @@ import type {
   ClearLogResult,
   EventRecord,
   HealthStatus,
+  SensorToggleInput,
   SimConditions,
   SimulationInput,
   SystemStatus
@@ -418,6 +419,78 @@ export const useSetConditions = <TError = ErrorType<ApiError>,
         TContext
       > => {
       return useMutation(getSetConditionsMutationOptions(options));
+    }
+
+export const getSetSensorEnabledUrl = () => {
+
+
+
+
+  return `/api/set-sensor-enabled`
+}
+
+/**
+ * Toggles a single sensor on or off. A disabled sensor is excluded from the fatigue score, alerts, and summary while every other sensor keeps working independently.
+ * @summary Enable or disable an individual sensor
+ */
+export const setSensorEnabled = async (sensorToggleInput: SensorToggleInput, options?: RequestInit): Promise<SystemStatus> => {
+
+  return customFetch<SystemStatus>(getSetSensorEnabledUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      sensorToggleInput,)
+  }
+);}
+
+
+
+
+export const getSetSensorEnabledMutationOptions = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setSensorEnabled>>, TError,{data: BodyType<SensorToggleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setSensorEnabled>>, TError,{data: BodyType<SensorToggleInput>}, TContext> => {
+
+const mutationKey = ['setSensorEnabled'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setSensorEnabled>>, {data: BodyType<SensorToggleInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  setSensorEnabled(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetSensorEnabledMutationResult = NonNullable<Awaited<ReturnType<typeof setSensorEnabled>>>
+    export type SetSensorEnabledMutationBody = BodyType<SensorToggleInput>
+    export type SetSensorEnabledMutationError = ErrorType<ApiError>
+
+    /**
+ * @summary Enable or disable an individual sensor
+ */
+export const useSetSensorEnabled = <TError = ErrorType<ApiError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setSensorEnabled>>, TError,{data: BodyType<SensorToggleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setSensorEnabled>>,
+        TError,
+        {data: BodyType<SensorToggleInput>},
+        TContext
+      > => {
+      return useMutation(getSetSensorEnabledMutationOptions(options));
     }
 
 export const getAcknowledgeAlertUrl = () => {

@@ -24,6 +24,7 @@ import type {
   EventRecord,
   FatigueAnalysis,
   RawSensorValues,
+  SensorKey,
   SensorReading,
   SensorStatus,
   ScenarioName,
@@ -39,6 +40,9 @@ class DriveAwareController {
   private startupTime = nowIso();
   private currentScenario = "manual";
   private conditions: SimConditions = { ...DEFAULT_CONDITIONS };
+  // Sensors the operator has switched OFF. A disabled sensor keeps its raw value
+  // for display but is excluded from the fatigue score, alerts, and summary.
+  private disabledSensors = new Set<string>();
   private liveDuration = 30; // accumulated minutes for the active session
   private invalidDataCount = 0;
   private lastHeartbeat = 0;
@@ -125,6 +129,46 @@ class DriveAwareController {
     return this.latest;
   }
 
+  // Independently enable/disable a single sensor. Toggling one sensor never
+  // touches the others — only its own entry in the disabled set changes. A
+  // disabled sensor is excluded from the fatigue score, alerts, and summary.
+  setSensorEnabled(sensorId: string, enabled: boolean): SystemStatus {
+    if (enabled) {
+      this.disabledSensors.delete(sensorId);
+    } else {
+      this.disabledSensors.add(sensorId);
+    }
+
+    this.logEvent({
+      eventType: "sensor_toggle",
+      eventSource: "operator",
+      eventDescription: `Sensor "${sensorId}" turned ${enabled ? "ON" : "OFF"}`,
+    });
+
+    // Recompute immediately so the response reflects the toggle.
+    this.tick();
+    return this.latest;
+  }
+
+  // Maps each disabled sensor to its raw field key(s). The validation layer
+  // skips these fields entirely, so disabled sensors never reach the score,
+  // alerts, validation state, confidence, summary, or event records.
+  private disabledFieldKeys(): Set<SensorKey> {
+    const keys = new Set<SensorKey>();
+    if (this.disabledSensors.has("driving-duration")) keys.add("drivingDuration");
+    if (this.disabledSensors.has("eye-activity")) {
+      keys.add("blinkRate");
+      keys.add("eyeClosureDuration");
+    }
+    if (this.disabledSensors.has("lane-deviation")) keys.add("laneDeviation");
+    if (this.disabledSensors.has("reaction-time")) keys.add("reactionTime");
+    if (this.disabledSensors.has("steering-grip")) {
+      keys.add("steeringGripPressure");
+      keys.add("steeringStability");
+    }
+    return keys;
+  }
+
   private describeConditions(c: SimConditions): string {
     const flags = [
       c.sensorFailure ? "sensor-failure" : null,
@@ -161,6 +205,7 @@ class DriveAwareController {
     this.startupTime = nowIso();
     this.currentScenario = "manual";
     this.conditions = { ...DEFAULT_CONDITIONS };
+    this.disabledSensors.clear();
     this.liveDuration = 30;
     this.invalidDataCount = 0;
     this.lastHeartbeat = 0;
@@ -211,14 +256,20 @@ class DriveAwareController {
           systemStatus: "degraded",
           currentScenario: this.currentScenario,
           conditions: this.conditions,
+          disabledSensors: [...this.disabledSensors],
           sessionId: this.sessionId,
         };
         return;
       }
 
+      // Operator-disabled sensors are skipped during validation, so their
+      // fields are nulled in `cleaned` and excluded from every downstream
+      // calculation, the validation/confidence summary, alerts, and the event
+      // log — while every other sensor keeps working independently.
       const { cleaned, state: validation, offlineSensors } = validate(
         raw,
         this.invalidDataCount,
+        this.disabledFieldKeys(),
       );
       this.invalidDataCount = validation.invalidDataCount;
 
@@ -243,6 +294,7 @@ class DriveAwareController {
         startupTime: this.startupTime,
         currentScenario: this.currentScenario,
         conditions: this.conditions,
+        disabledSensors: [...this.disabledSensors],
         sensorData,
         sensorStatuses,
         fatigue,
@@ -416,6 +468,7 @@ class DriveAwareController {
       startupTime: this.startupTime,
       currentScenario: this.currentScenario,
       conditions: this.conditions,
+      disabledSensors: [...this.disabledSensors],
       sensorData: this.buildSensorReading(cleaned, validation),
       sensorStatuses: this.buildSensorStatuses(cleaned, fatigue),
       fatigue,

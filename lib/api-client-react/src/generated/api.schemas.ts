@@ -47,6 +47,27 @@ export interface AcknowledgeInput {
 }
 
 /**
+ * Identifier of the sensor to enable or disable
+ */
+export type SensorToggleInputSensorId = typeof SensorToggleInputSensorId[keyof typeof SensorToggleInputSensorId];
+
+
+export const SensorToggleInputSensorId = {
+  'driving-duration': 'driving-duration',
+  'eye-activity': 'eye-activity',
+  'lane-deviation': 'lane-deviation',
+  'reaction-time': 'reaction-time',
+  'steering-grip': 'steering-grip',
+} as const;
+
+export interface SensorToggleInput {
+  /** Identifier of the sensor to enable or disable */
+  sensorId: SensorToggleInputSensorId;
+  /** Whether the sensor is active (true) or disabled (false) */
+  enabled: boolean;
+}
+
+/**
  * Driving duration condition (low/medium/high risk)
  */
 export type SimConditionsDrivingDuration = typeof SimConditionsDrivingDuration[keyof typeof SimConditionsDrivingDuration];
@@ -292,6 +313,7 @@ export interface SystemStatus {
   startupTime: string;
   currentScenario: string;
   conditions: SimConditions;
+  disabledSensors: string[];
   sensorData: SensorReading;
   sensorStatuses: SensorStatus[];
   fatigue: FatigueAnalysis;

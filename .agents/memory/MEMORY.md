@@ -1,3 +1,4 @@
 - [Design subagent sensor-risk mapping](drive-aware-frontend.md) — DESIGN subagent wired sensor cards to risks by the wrong key, silently showing RISK: 0; verify camelCase lookups after delegation.
 - [File-based event log writes](file-json-log-writes.md) — serialize all JSON-store writes through one chain that snapshots at execution time; never write an audit event back into a store you just cleared.
 - [Drive Aware centralized conditions](drive-aware-conditions.md) — sandbox sends full SimConditions (one field changed); legacy /simulate scenarios must rebuild from DEFAULT_CONDITIONS to stay deterministic.
+- [Drive Aware per-sensor disable](drive-aware-disabled-sensors.md) — exclude a disabled sensor INSIDE validate() via a skip set, not a post-validation copy, or its corrupt data leaks into validation state and event logs.

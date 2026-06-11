@@ -21,6 +21,7 @@ export interface SystemStatus {
   startupTime: string;
   currentScenario: string;
   conditions: SimConditions;
+  disabledSensors: string[];
   sensorData: SensorReading;
   sensorStatuses: SensorStatus[];
   fatigue: FatigueAnalysis;

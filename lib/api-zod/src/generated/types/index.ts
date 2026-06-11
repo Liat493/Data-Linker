@@ -23,6 +23,8 @@ export * from './sensorReading';
 export * from './sensorRisks';
 export * from './sensorStatus';
 export * from './sensorStatusStatus';
+export * from './sensorToggleInput';
+export * from './sensorToggleInputSensorId';
 export * from './simConditions';
 export * from './simConditionsDrivingDuration';
 export * from './simConditionsEyeActivity';

@@ -104,6 +104,31 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ApiError"
+  /set-sensor-enabled:
+    post:
+      operationId: setSensorEnabled
+      tags: [driveaware]
+      summary: Enable or disable an individual sensor
+      description: Toggles a single sensor on or off. A disabled sensor is excluded from the fatigue score, alerts, and summary while every other sensor keeps working independently.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SensorToggleInput"
+      responses:
+        "200":
+          description: Updated status after toggling the sensor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SystemStatus"
+        "400":
+          description: Invalid sensor toggle request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiError"
   /acknowledge-alert:
     post:
       operationId: acknowledgeAlert
@@ -207,6 +232,24 @@ components:
       properties:
         alertId:
           type: string
+    SensorToggleInput:
+      type: object
+      required:
+        - sensorId
+        - enabled
+      properties:
+        sensorId:
+          type: string
+          description: Identifier of the sensor to enable or disable
+          enum:
+            - driving-duration
+            - eye-activity
+            - lane-deviation
+            - reaction-time
+            - steering-grip
+        enabled:
+          type: boolean
+          description: Whether the sensor is active (true) or disabled (false)
     SimConditions:
       type: object
       description: Centralized virtual-sensor condition state. Each field is adjustable independently.
@@ -460,6 +503,7 @@ components:
         - driverState
         - activeAlert
         - conditions
+        - disabledSensors
       properties:
         systemStatus:
           type: string
@@ -473,6 +517,10 @@ components:
           type: string
         conditions:
           $ref: "#/components/schemas/SimConditions"
+        disabledSensors:
+          type: array
+          items:
+            type: string
         sensorData:
           $ref: "#/components/schemas/SensorReading"
         sensorStatuses:
